@@ -1,7 +1,7 @@
+import 'package:cassette_ui/cassette_ui.dart';
 import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
-import '../theme.dart';
 import 'root_shell.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -34,73 +34,76 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    const Identity id = kCassette;
     return Scaffold(
-      backgroundColor: AppColors.bgDeep,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              const Spacer(),
-              const Icon(Icons.graphic_eq, size: 52, color: AppColors.accent),
-              const SizedBox(height: 24),
-              const Text(
-                'What should we call you?',
-                style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: -0.6),
-              ),
-              const SizedBox(height: 10),
-              const Text(
-                'This name shows on your home screen. It stays on this phone, there is no account to make.',
-                style: TextStyle(color: AppColors.muted, fontSize: 14, height: 1.45),
-              ),
-              const SizedBox(height: 28),
-              TextField(
-                controller: _controller,
-                autofocus: true,
-                textCapitalization: TextCapitalization.words,
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _continue(),
-                onChanged: (_) => setState(() {}),
-                style: const TextStyle(fontSize: 17, color: AppColors.text),
-                decoration: InputDecoration(
-                  hintText: 'Your name',
-                  hintStyle: const TextStyle(color: AppColors.faint),
-                  filled: true,
-                  fillColor: const Color(0xFF2A2A2A),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(6),
-                    borderSide: BorderSide.none,
+      backgroundColor: id.bg,
+      body: Stack(
+        children: <Widget>[
+          if (id.grain)
+            const Positioned.fill(child: Grain(color: Color(0x12F2E7CF), step: 5)),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  const Spacer(),
+                  const CassetteMark(width: 74),
+                  const SizedBox(height: 26),
+                  Text('اسمك إيه؟', style: id.display(30)),
+                  const SizedBox(height: 8),
+                  Text(Ar.noAccountLong, style: id.body(12.5, color: id.muted)),
+                  const SizedBox(height: 22),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: id.surface,
+                      borderRadius: BorderRadius.circular(id.radiusSmall),
+                      border: Border.all(color: id.line, width: id.borderWidth),
+                    ),
+                    child: TextField(
+                      controller: _controller,
+                      autofocus: true,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _continue(),
+                      style: id.body(15, color: id.text),
+                      cursorColor: id.accent,
+                      decoration: InputDecoration(
+                        border: InputBorder.none,
+                        isDense: true,
+                        hintText: 'اكتب اسمك',
+                        hintStyle: id.body(13, color: id.muted),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: FilledButton(
-                  onPressed: (_controller.text.trim().isEmpty || _saving) ? null : _continue,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.accent,
-                    disabledBackgroundColor: const Color(0xFF2A2A2A),
-                    foregroundColor: Colors.black,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  const SizedBox(height: 16),
+                  GestureDetector(
+                    onTap: _saving ? null : _continue,
+                    child: Container(
+                      height: 52,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: id.accent,
+                        borderRadius: BorderRadius.circular(id.radiusSmall),
+                        boxShadow: id.hardShadow
+                            ? <BoxShadow>[BoxShadow(color: id.bgAlt, offset: id.shadowOffset)]
+                            : null,
+                      ),
+                      child: _saving
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
+                          : Text('يلا بينا',
+                              style: id.body(15, color: id.onAccent, weight: FontWeight.w700)),
+                    ),
                   ),
-                  child: _saving
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
-                        )
-                      : const Text('Continue'),
-                ),
+                  const SizedBox(height: 40),
+                ],
               ),
-              const SizedBox(height: 48),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

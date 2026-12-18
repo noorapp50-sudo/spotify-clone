@@ -1,15 +1,17 @@
+import 'package:cassette_ui/cassette_ui.dart';
 import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
 import '../audio/player_controller.dart';
 import '../data/library_store.dart';
+import '../models.dart';
 import '../theme.dart';
-import '../widgets/mini_player.dart';
+import '../ui/kit.dart';
 import '../widgets/sheets.dart';
-import 'home_screen.dart';
-import 'library_screen.dart';
-import 'now_playing_screen.dart';
-import 'search_screen.dart';
+import '../ui/home.dart';
+import '../ui/library.dart';
+import '../ui/player.dart';
+import '../ui/search.dart';
 
 class RootShell extends StatefulWidget {
   const RootShell({super.key, this.initialIndex = 0});
@@ -94,13 +96,18 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
               child: IndexedStack(
                 index: _index,
                 children: const <Widget>[
-                  HomeScreen(),
-                  SearchScreen(),
-                  LibraryScreen(),
+                  CassetteHomeScreen(),
+                  LiveSearchScreen(),
+                  CassetteLibraryLiveScreen(),
                 ],
               ),
             ),
-            MiniPlayer(player: scope.player, onTap: () => openNowPlaying(context)),
+            _LiveMiniPlayer(
+              player: scope.player,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const LivePlayerScreen()),
+              ),
+            ),
             _BottomNav(
               index: _index,
               onSelect: (int value) => setState(() => _index = value),
@@ -120,77 +127,65 @@ class _BottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: AppColors.nav,
-      child: SizedBox(
-        height: 58,
-        child: Row(
-          children: <Widget>[
-            _NavItem(
-              icon: Icons.home,
-              outline: Icons.home_outlined,
-              label: 'Home',
-              selected: index == 0,
-              onTap: () => onSelect(0),
+    return SizedBox(
+      height: 58,
+      child: Stack(
+        children: <Widget>[
+          Positioned.fill(child: IdNavBar(kCassette, activeIndex: index)),
+          Positioned.fill(
+            child: Row(
+              children: <Widget>[
+                for (int i = 0; i < 4; i++)
+                  Expanded(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () {
+                        if (i < 3) {
+                          onSelect(i);
+                        } else {
+                          showSnack(context, 'مع بعض لسه مش شغالة.');
+                        }
+                      },
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+              ],
             ),
-            _NavItem(
-              icon: Icons.search,
-              outline: Icons.search,
-              label: 'Search',
-              selected: index == 1,
-              onTap: () => onSelect(1),
-            ),
-            _NavItem(
-              icon: Icons.library_music,
-              outline: Icons.library_music_outlined,
-              label: 'Your Library',
-              selected: index == 2,
-              onTap: () => onSelect(2),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _NavItem extends StatelessWidget {
-  const _NavItem({
-    required this.icon,
-    required this.outline,
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
+/// The mini player, on real playback state.
+class _LiveMiniPlayer extends StatelessWidget {
+  const _LiveMiniPlayer({required this.player, required this.onTap});
 
-  final IconData icon;
-  final IconData outline;
-  final String label;
-  final bool selected;
+  final PlayerController player;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final Color color = selected ? AppColors.text : AppColors.muted;
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            Icon(selected ? icon : outline, color: color, size: 25),
-            const SizedBox(height: 3),
-            Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontSize: 10.5,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return AnimatedBuilder(
+      animation: player,
+      builder: (BuildContext context, _) {
+        final Track? track = player.current;
+        if (track == null) return const SizedBox.shrink();
+        final double total = player.duration.inMilliseconds.toDouble();
+        final double done = player.position.inMilliseconds.toDouble();
+        return GestureDetector(
+          onTap: onTap,
+          child: IdMiniPlayer(
+            kCassette,
+            title: track.title,
+            artist: track.artistName,
+            cover: track.artworkMedium() ?? '',
+            time: '${Kit.duration(done.round())} / ${Kit.duration(total.round())}',
+            progress: total <= 0 ? 0 : (done / total).clamp(0.0, 1.0),
+          ),
+        );
+      },
     );
   }
 }

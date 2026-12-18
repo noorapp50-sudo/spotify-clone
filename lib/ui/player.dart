@@ -1,0 +1,187 @@
+import 'package:cassette_ui/cassette_ui.dart';
+import 'package:flutter/material.dart';
+
+import '../app_scope.dart';
+import '../audio/player_controller.dart';
+import '../models.dart';
+import 'kit.dart';
+import 'queue.dart';
+
+/// The full player, driven by the real playback state.
+class LivePlayerScreen extends StatelessWidget {
+  const LivePlayerScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const Identity id = kCassette;
+    final AppScope scope = AppScope.of(context);
+    final PlayerController player = scope.player;
+
+    return Scaffold(
+      backgroundColor: id.bg,
+      body: SafeArea(
+        child: AnimatedBuilder(
+          animation: player,
+          builder: (BuildContext context, _) {
+            final Track? track = player.current;
+            if (track == null) {
+              return Center(child: IdEmptyState(id, title: Ar.emptyTitle, hint: Ar.askInArabic));
+            }
+            final bool liked = scope.library.isLiked(track.id);
+            return Column(
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+                  child: Row(
+                    children: <Widget>[
+                      IconButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: Glyph(G.chevron, size: 20, color: id.text),
+                      ),
+                      const Spacer(),
+                      Text('بيتشغّل دلوقتي', style: id.body(9.5, color: id.muted)),
+                      const Spacer(),
+                      IconButton(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => const LiveQueueScreen()),
+                        ),
+                        icon: Glyph(G.eq, size: 18, color: id.text),
+                      ),
+                    ],
+                  ),
+                ),
+                const Spacer(),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 28),
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: idCover(track.artworkLarge() ?? '', width: double.infinity, height: double.infinity, radius: id.radiusCard),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(track.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: id.display(20)),
+                            const SizedBox(height: 2),
+                            Text(track.artistName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: id.body(11, color: id.muted)),
+                          ],
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () => scope.library.toggleLike(track),
+                        child: Glyph(G.heart, size: 20, color: liked ? id.accent : id.muted),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                _progress(context, id, player),
+                const SizedBox(height: 6),
+                _controls(id, player),
+                const SizedBox(height: 18),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _progress(BuildContext context, Identity id, PlayerController player) {
+    final double total = player.duration.inMilliseconds.toDouble();
+    final double done = player.position.inMilliseconds.toDouble().clamp(0, total);
+    final double value = total <= 0 ? 0 : (done / total);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Column(
+        children: <Widget>[
+          // The bar runs right to left, and the playhead sits on the real
+          // fraction of the track.
+          Directionality(
+            textDirection: TextDirection.rtl,
+            child: SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                activeTrackColor: id.accentAlt,
+                inactiveTrackColor: id.line,
+                thumbColor: id.accentAlt,
+                trackHeight: 3,
+              ),
+              child: Slider(
+                value: value.clamp(0, 1),
+                onChanged: (double v) =>
+                    player.seek(Duration(milliseconds: (v * total).round())),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: <Widget>[
+                Kit.latin(Kit.duration(player.position.inMilliseconds), style: id.mono(10, color: id.muted)),
+                Kit.latin(Kit.duration(player.duration.inMilliseconds), style: id.mono(10, color: id.muted)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _controls(Identity id, PlayerController player) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: <Widget>[
+        IconButton(
+          onPressed: player.toggleShuffle,
+          icon: Glyph(G.next, size: 16, color: player.shuffle ? id.accentAlt : id.muted),
+        ),
+        const SizedBox(width: 6),
+        IconButton(
+          onPressed: player.previous,
+          icon: Glyph(G.next, size: 24, color: id.text, mirror: false),
+        ),
+        const SizedBox(width: 6),
+        GestureDetector(
+          onTap: player.toggle,
+          child: Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: id.accent,
+              shape: BoxShape.circle,
+              boxShadow: id.hardShadow
+                  ? <BoxShadow>[BoxShadow(color: id.bgAlt, offset: id.shadowOffset)]
+                  : null,
+            ),
+            child: Center(
+              child: Glyph(player.isPlaying ? G.pause : G.play, size: 26, color: id.onAccent, mirror: false),
+            ),
+          ),
+        ),
+        const SizedBox(width: 6),
+        IconButton(
+          onPressed: player.next,
+          icon: Glyph(G.next, size: 24, color: id.text),
+        ),
+        const SizedBox(width: 6),
+        IconButton(
+          onPressed: player.cycleRepeat,
+          icon: Glyph(G.bolt, size: 16, color: id.muted),
+        ),
+      ],
+    );
+  }
+}

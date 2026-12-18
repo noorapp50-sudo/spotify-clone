@@ -73,6 +73,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.3.1"
+  cassette_ui:
+    dependency: "direct main"
+    description:
+      path: "packages/cassette_ui"
+      relative: true
+    source: path
+    version: "0.0.1"
   characters:
     dependency: transitive
     description:

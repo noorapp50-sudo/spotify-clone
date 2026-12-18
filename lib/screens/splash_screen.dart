@@ -1,8 +1,8 @@
+import 'package:cassette_ui/cassette_ui.dart';
 import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
-import '../data/soundcloud_api.dart';
-import '../theme.dart';
+import '../data/music_api.dart';
 import 'onboarding_screen.dart';
 import 'root_shell.dart';
 
@@ -26,10 +26,10 @@ class _SplashScreenState extends State<SplashScreen> {
 
   Future<void> _boot() async {
     final AppScope scope = AppScope.of(context);
-    // Warm the catalogue while the logo shows; the app must open without a
-    // network too, so this never blocks the route.
+    // Warm the catalogue while the mark shows; opening without a network is
+    // fine, every screen carries its own error state.
     _warm(scope.api);
-    await Future<void>.delayed(const Duration(milliseconds: 1300));
+    await Future<void>.delayed(const Duration(milliseconds: 1400));
     if (!mounted) return;
     final Widget next =
         scope.library.hasName ? const RootShell() : const OnboardingScreen();
@@ -41,40 +41,45 @@ class _SplashScreenState extends State<SplashScreen> {
     ));
   }
 
-  Future<void> _warm(SoundCloudApi api) async {
+  Future<void> _warm(MusicApi api) async {
     try {
       await api.charts(limit: 12);
     } catch (_) {
-      // Opening without a network is fine; every screen has its own error state.
+      // Ignored on purpose.
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: AppColors.bgDeep,
-      body: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Icon(Icons.graphic_eq, size: 76, color: AppColors.accent),
-            SizedBox(height: 14),
-            Text(
-              'Spotify',
-              style: TextStyle(
-                fontSize: 40,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -1.4,
-              ),
+    const Identity id = kCassette;
+    return Scaffold(
+      backgroundColor: id.bg,
+      body: Stack(
+        children: <Widget>[
+          if (id.grain)
+            const Positioned.fill(child: Grain(color: Color(0x12F2E7CF), step: 5)),
+          Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const CassetteMark(width: 120),
+                const SizedBox(height: 22),
+                Text('كاسيت', style: id.display(34)),
+                const SizedBox(height: 6),
+                Text(Ar.tagline, style: id.body(12, color: id.muted)),
+                const SizedBox(height: 26),
+                SizedBox(
+                  width: 26,
+                  height: 26,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(id.accent),
+                  ),
+                ),
+              ],
             ),
-            SizedBox(height: 40),
-            SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.accent),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
