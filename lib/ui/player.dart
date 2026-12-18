@@ -42,7 +42,7 @@ class LivePlayerScreen extends StatelessWidget {
                         icon: Glyph(G.chevron, size: 20, color: id.text),
                       ),
                       const Spacer(),
-                      Text('بيتشغّل دلوقتي',
+                      Text(player.isPlaying ? 'بيتشغّل دلوقتي' : 'واقف',
                           style: id.body(9.5, color: id.muted)),
                       const Spacer(),
                       PopupMenuButton<int>(
@@ -76,6 +76,7 @@ class LivePlayerScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                PlaybackNotice(player: player),
                 const Spacer(),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 28),
@@ -226,6 +227,36 @@ class LivePlayerScreen extends StatelessWidget {
               color: player.repeat == RepeatMode.off ? id.muted : id.accentAlt),
         ),
       ],
+    );
+  }
+}
+
+/// A track-level refusal stays readable until the next attempt or dismissal.
+class PlaybackNotice extends StatelessWidget {
+  const PlaybackNotice({super.key, required this.player});
+
+  final PlayerController player;
+
+  @override
+  Widget build(BuildContext context) {
+    const Identity id = kCassette;
+    final String? message = player.error;
+    if (message == null) return const SizedBox.shrink();
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+        padding: const EdgeInsetsDirectional.only(start: 12),
+        decoration: id.card(fill: id.surfaceAlt, shadow: false),
+        child: Row(children: <Widget>[
+          Expanded(child: Text(message, style: id.body(11, color: id.text))),
+          IconButton(
+            tooltip: Ar.close,
+            icon: Icon(Icons.close, size: 18, color: id.muted),
+            onPressed: player.clearError,
+          ),
+        ]),
+      ),
     );
   }
 }

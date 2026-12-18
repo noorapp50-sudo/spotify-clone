@@ -74,25 +74,29 @@ class _CassetteLibraryLiveScreenState extends State<CassetteLibraryLiveScreen> {
                       children: <Widget>[
                         Text(Ar.library, style: id.display(22)),
                         const Spacer(),
-                        GestureDetector(
+                        TextButton.icon(
                           key: const ValueKey('cassette-create-playlist'),
-                          onTap: _creating ? null : () => _create(library),
-                          child: Glyph(G.bolt, size: 18, color: id.accent),
+                          onPressed: _creating ? null : () => _create(library),
+                          icon: const Icon(Icons.add, size: 18),
+                          label: Text('قائمة جديدة', style: id.body(11)),
                         ),
-                        const SizedBox(width: 14),
-                        GestureDetector(
-                          onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                  builder: (_) => const LiveSettingsScreen())),
+                        IconButton(
                           key: const ValueKey('cassette-settings'),
-                          child: Glyph(G.tune, size: 18, color: id.text),
+                          tooltip: Ar.settings,
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                                builder: (_) => const LiveSettingsScreen()),
+                          ),
+                          icon: Glyph(G.tune, size: 18, color: id.text),
                         ),
                       ],
                     ),
                   ),
                   Expanded(
-                    child: ListView(
-                      padding: const EdgeInsets.only(bottom: 16),
+                    child: _LibraryBody(
+                      empty: library.liked.isEmpty &&
+                          library.playlists.isEmpty &&
+                          library.recent.isEmpty,
                       children: <Widget>[
                         GestureDetector(
                           onTap: () => Navigator.of(context).push(
@@ -150,15 +154,8 @@ class _CassetteLibraryLiveScreenState extends State<CassetteLibraryLiveScreen> {
                                 '${Kit.count(p.tracks.length)} أغنية',
                                 style: id.body(10, color: id.muted)),
                           ),
-                        ListTile(
-                          leading: const Icon(Icons.bar_chart),
-                          title: Text('الإحصاءات', style: id.body(13)),
-                          onTap: () => Navigator.of(context)
-                              .push(MaterialPageRoute<void>(
-                            builder: (_) => const LiveStatsScreen(),
-                          )),
-                        ),
-                        IdSectionHeader(id, 'اتسمعت قريب', number: '٠٣'),
+                        if (library.recent.isNotEmpty)
+                          IdSectionHeader(id, 'اتسمعت قريب', number: '٠٣'),
                         for (int i = 0;
                             i < library.recent.length && i < 12;
                             i++)
@@ -181,6 +178,15 @@ class _CassetteLibraryLiveScreenState extends State<CassetteLibraryLiveScreen> {
                               cover: library.recent[i].artworkMedium(),
                             ),
                           ),
+                        const IdSectionHeader(id, 'نشاطك'),
+                        ListTile(
+                          leading: const Icon(Icons.bar_chart),
+                          title: Text('الإحصاءات', style: id.body(13)),
+                          onTap: () => Navigator.of(context)
+                              .push(MaterialPageRoute<void>(
+                            builder: (_) => const LiveStatsScreen(),
+                          )),
+                        ),
                       ],
                     ),
                   ),
@@ -191,5 +197,27 @@ class _CassetteLibraryLiveScreenState extends State<CassetteLibraryLiveScreen> {
         },
       ),
     );
+  }
+}
+
+class _LibraryBody extends StatelessWidget {
+  const _LibraryBody({required this.empty, required this.children});
+
+  final bool empty;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!empty) {
+      return ListView(
+          padding: const EdgeInsets.only(bottom: 16), children: children);
+    }
+    return CustomScrollView(slivers: <Widget>[
+      SliverFillRemaining(
+        hasScrollBody: false,
+        child: Column(
+            mainAxisAlignment: MainAxisAlignment.center, children: children),
+      ),
+    ]);
   }
 }

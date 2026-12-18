@@ -23,7 +23,7 @@ class PlayerController extends ChangeNotifier {
 
   Track? get current => handler.currentTrack;
   int get currentIndex => handler.currentIndex;
-  bool get isPlaying => handler.player.playing;
+  bool get isPlaying => handler.hasLoadedTrack && handler.player.playing;
   bool get shuffle => handler.shuffleNotifier.value;
   RepeatMode get repeat => handler.repeatNotifier.value;
   List<Track> get queue => handler.queueTracks;

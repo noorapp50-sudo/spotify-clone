@@ -7,7 +7,6 @@ import '../data/library_store.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../ui/kit.dart';
-import '../widgets/sheets.dart';
 import '../ui/home.dart';
 import '../ui/library.dart';
 import '../ui/player.dart';
@@ -57,16 +56,9 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
     final PlayerController? player = _player;
     if (player == null) return;
     final track = player.current;
-    if (track != null && track.id != _lastTrackId) {
+    if (player.isPlaying && track != null && track.id != _lastTrackId) {
       _lastTrackId = track.id;
       _library?.addRecent(track);
-    }
-    final String? error = player.error;
-    if (error != null) {
-      if (mounted) {
-        showSnack(context, error);
-        player.clearError();
-      }
     }
   }
 
@@ -99,6 +91,11 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
                   CassetteLibraryLiveScreen(),
                 ],
               ),
+            ),
+            AnimatedBuilder(
+              animation: scope.player,
+              builder: (BuildContext context, _) =>
+                  PlaybackNotice(player: scope.player),
             ),
             _LiveMiniPlayer(
               player: scope.player,

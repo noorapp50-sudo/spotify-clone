@@ -48,6 +48,7 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
   int get currentIndex => _index;
   List<Track> get queueTracks => List<Track>.unmodifiable(_queue);
   bool get resolving => _resolving;
+  bool get hasLoadedTrack => _loadedId != null && _loadedId == currentTrack?.id;
 
   PlaybackState _transformEvent(PlaybackEvent event) {
     return PlaybackState(
@@ -101,6 +102,7 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
     ));
     final int token = ++_loadToken;
     _resolving = true;
+    errorNotifier.value = null;
     try {
       await player.stop();
       if (token != _loadToken) return;

@@ -209,7 +209,7 @@ class IdTrackRow extends StatelessWidget {
             children: <Widget>[
               Text(duration, style: id.body(9.5, color: id.text)),
               const SizedBox(height: 2),
-              Text('$mb ${Ar.megabyte}', style: id.body(8.5, color: id.muted, height: 1.1)),
+              Text('حوالي $mb ${Ar.megabyte}', style: id.body(8.5, color: id.muted, height: 1.1)),
             ],
           ),
         ],
@@ -582,8 +582,6 @@ class IdEmptyState extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          IdButton(id, Ar.search, icon: G.search, primary: false),
         ],
       ),
     );
