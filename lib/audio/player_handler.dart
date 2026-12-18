@@ -86,6 +86,7 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
     _rebuildShuffle();
     final int index = startIndex.clamp(0, _queue.length - 1);
     await _load(index);
+    unawaited(_markPreviews());
   }
 
   Future<void> _load(int index) async {
@@ -111,6 +112,11 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
       if (token != _loadToken) return;
       final ResolvedAudio audio = await resolver.resolve(track);
       if (token != _loadToken) return;
+      // Say plainly when what plays is a short preview, not the whole song.
+      if (track.previewOnly != !audio.fullLength) {
+        track.previewOnly = !audio.fullLength;
+        trackNotifier.value = track;
+      }
       if (audio.isHls) {
         await player.setAudioSource(HlsAudioSource(Uri.parse(audio.url)));
       } else {
@@ -130,6 +136,33 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
       if (player.processingState != ProcessingState.idle) {
         await player.pause();
       }
+    }
+  }
+
+  /// Marks the rest of the queue once it is known which tracks only have a
+  /// short preview, so the list can say so before they are tapped.
+  bool _marking = false;
+  Future<void> _markPreviews() async {
+    if (_marking) return;
+    _marking = true;
+    try {
+      int checked = 0;
+      for (final Track track in List<Track>.from(_queue)) {
+        if (checked >= 8) break;
+        if (track.previewOnly || track.id == _loadedId) continue;
+        checked++;
+        try {
+          final ResolvedAudio audio = await resolver.resolve(track);
+          if (!audio.fullLength && !track.previewOnly) {
+            track.previewOnly = true;
+            queueNotifier.value = List<Track>.from(_queue);
+          }
+        } catch (_) {
+          continue;
+        }
+      }
+    } finally {
+      _marking = false;
     }
   }
 

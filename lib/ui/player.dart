@@ -107,6 +107,25 @@ class LivePlayerScreen extends StatelessWidget {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: id.body(11, color: id.muted)),
+                            if (track.previewOnly) ...<Widget>[
+                              const SizedBox(height: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 6, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: id.text.withOpacity(0.10),
+                                  borderRadius: BorderRadius.circular(4),
+                                  border: Border.all(
+                                      color: id.muted.withOpacity(0.55),
+                                      width: 0.7),
+                                ),
+                                child: Text(Ar.preview30,
+                                    style: id.body(9,
+                                        color: id.text,
+                                        weight: FontWeight.w700,
+                                        height: 1.1)),
+                              ),
+                            ],
                           ],
                         ),
                       ),

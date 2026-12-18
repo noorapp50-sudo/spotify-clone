@@ -80,7 +80,7 @@ class AudioResolver {
   String? _scClientId;
 
   /// A candidate needs this much backing before its audio is used.
-  static const double _acceptScore = 2.6;
+  static const double _acceptScore = 2.2;
 
   static const Map<String, String> _ua = <String, String>{
     'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) '
@@ -211,8 +211,9 @@ class AudioResolver {
         candTitle: (hit['title'] as String?) ?? '',
         candArtist: (user['username'] as String?) ?? '',
         candDurationMs: (hit['duration'] as num?)?.toInt() ?? 0,
-        snip: (hit['policy'] as String?) == 'SNIP',
       );
+      // A 30 second SoundCloud snip is a preview, not the song.
+      if ((hit['policy'] as String?) == 'SNIP') continue;
       if (score < _acceptScore) continue;
       final Map<dynamic, dynamic> media =
           hit['media'] is Map ? hit['media'] as Map : <dynamic, dynamic>{};
@@ -440,51 +441,47 @@ class AudioResolver {
     required String candTitle,
     required String candArtist,
     required int candDurationMs,
-    bool snip = false,
   }) {
     final String wantTitle = _normalize(track.title);
     final String gotTitle = _normalize(candTitle);
     if (wantTitle.isEmpty || gotTitle.isEmpty) return 0;
 
     final double titleSim = _similarity(wantTitle, gotTitle);
-    double score;
-    if (titleSim >= 0.95) {
-      score = 2.0;
-    } else if (titleSim >= 0.75) {
-      score = 1.5;
-    } else if (titleSim >= 0.55) {
-      score = 1.0;
-    } else {
-      return 0;
-    }
 
     final String wantArtist = _normalize(track.artistName);
     final String gotArtist = _normalize(candArtist);
-    double artistSim = 0;
-    if (wantArtist.isNotEmpty) {
-      artistSim = gotArtist.isEmpty ? 0 : _similarity(wantArtist, gotArtist);
-      if (artistSim >= 0.9) {
-        score += 1.2;
-      } else if (artistSim >= 0.7) {
-        score += 0.6;
-      } else if (gotTitle.contains(wantArtist)) {
-        score += 1.0;
-      }
+    double artistSim =
+        (wantArtist.isNotEmpty && gotArtist.isNotEmpty)
+            ? _similarity(wantArtist, gotArtist)
+            : 0;
+    if (wantArtist.isNotEmpty && gotTitle.contains(wantArtist) && artistSim < 0.9) {
+      artistSim = 0.9;
     }
 
-    bool durationClose = false;
+    int delta = 1 << 30;
     if (track.durationMs > 0 && candDurationMs > 0) {
-      final int delta = (candDurationMs - track.durationMs).abs();
-      if (delta <= 5000) {
-        score += 1.0;
-        durationClose = true;
-      } else if (delta <= 10000) {
-        score += 0.7;
-      } else if (delta <= 20000) {
-        score += 0.2;
-      } else {
-        score -= 1;
-      }
+      delta = (candDurationMs - track.durationMs).abs();
+    }
+    // A different running time by this much is a different recording.
+    if (delta > 20000) return 0;
+
+    final List<String> wantTokens = wantTitle.split(' ');
+    final List<String> gotTokens = gotTitle.split(' ');
+    final bool contained = wantTokens.length >= 2 &&
+        wantTokens.every((String token) => gotTokens.contains(token));
+
+    final bool accepted = (titleSim >= 0.6 && artistSim >= 0.6) ||
+        (titleSim >= 0.85 && delta <= 5000) ||
+        (titleSim >= 0.7 && artistSim >= 0.45 && delta <= 5000) ||
+        (contained && delta <= 3000);
+    if (!accepted) return 0;
+
+    final double titleTerm = contained && titleSim < 0.6 ? 0.6 : titleSim;
+    double score = 2.0 * titleTerm + 1.2 * artistSim;
+    if (delta <= 5000) {
+      score += 1.0;
+    } else if (delta <= 10000) {
+      score += 0.6;
     }
 
     final String wantLower = track.title.toLowerCase();
@@ -492,61 +489,32 @@ class AudioResolver {
     for (final String word in _versionWords) {
       if (gotLower.contains(word) && !wantLower.contains(word)) score -= 2;
     }
-    if (snip) score -= 0.6;
-
-    // A title that only looks similar is not enough on its own: the artist or
-    // the running time has to agree before any audio is played.
-    if (artistSim < 0.7 && !durationClose) return 0;
     return score;
   }
 
-  /// Token overlap with a typo allowance, backed by a whole-string ratio.
+  /// Token overlap with a typo allowance (F1, so a short title does not score
+  /// full marks for sitting inside a long one), backed by a whole-string ratio.
   static double _similarity(String a, String b) {
     if (a.isEmpty || b.isEmpty) return 0;
     if (a == b) return 1;
     final List<String> left = a.split(' ');
     final List<String> right = b.split(' ');
+    final Set<int> used = <int>{};
     int matched = 0;
     for (final String word in left) {
-      for (final String other in right) {
-        if (word == other || _ratio(word, other) >= 0.78) {
+      for (int i = 0; i < right.length; i++) {
+        if (used.contains(i)) continue;
+        if (word == right[i] || _ratio(word, right[i]) >= 0.78) {
           matched++;
+          used.add(i);
           break;
         }
       }
     }
-    final double tokenScore = matched / left.length;
-    final double wholeScore =
-        _ratio(a.replaceAll(' ', ''), b.replaceAll(' ', ''));
-    return tokenScore > wholeScore ? tokenScore : wholeScore;
-  }
-
-  static double _ratio(String a, String b) {
-    if (a.isEmpty && b.isEmpty) return 1;
-    if (a.isEmpty || b.isEmpty) return 0;
-    final int longest = a.length > b.length ? a.length : b.length;
-    return 1 - (_distance(a, b) / longest);
-  }
-
-  static int _distance(String a, String b) {
-    final List<int> previous = List<int>.generate(b.length + 1, (int i) => i);
-    final List<int> current = List<int>.filled(b.length + 1, 0);
-    for (int i = 1; i <= a.length; i++) {
-      current[0] = i;
-      for (int j = 1; j <= b.length; j++) {
-        final int cost = a.codeUnitAt(i - 1) == b.codeUnitAt(j - 1) ? 0 : 1;
-        final int deletion = previous[j] + 1;
-        final int insertion = current[j - 1] + 1;
-        final int substitution = previous[j - 1] + cost;
-        int best = deletion < insertion ? deletion : insertion;
-        if (substitution < best) best = substitution;
-        current[j] = best;
-      }
-      for (int j = 0; j <= b.length; j++) {
-        previous[j] = current[j];
-      }
-    }
-    return previous[b.length];
+    final double f1 = (2.0 * matched) / (left.length + right.length);
+    final double whole =
+        _ratio(a.replaceAll(' ', ''), b.replaceAll(' ', '')) * 0.9;
+    return f1 > whole ? f1 : whole;
   }
 
   static String _normalize(String value) {

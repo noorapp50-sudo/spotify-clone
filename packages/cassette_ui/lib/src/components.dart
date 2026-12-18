@@ -160,6 +160,7 @@ class IdTrackRow extends StatelessWidget {
       required this.duration,
       required this.mb,
       this.oneVersion = false,
+      this.preview = false,
       this.active = false,
       this.cover});
   final Identity id;
@@ -169,6 +170,7 @@ class IdTrackRow extends StatelessWidget {
   final String duration;
   final String mb;
   final bool oneVersion;
+  final bool preview;
   final bool active;
   final String? cover;
 
@@ -206,6 +208,24 @@ class IdTrackRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: id.body(9, color: id.muted, height: 1.2)),
                   ),
+                  if (preview) ...<Widget>[
+                    const SizedBox(width: 5),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 1),
+                      decoration: BoxDecoration(
+                        color: id.text.withOpacity(0.10),
+                        borderRadius: BorderRadius.circular(3),
+                        border: Border.all(
+                            color: id.muted.withOpacity(0.55), width: 0.6),
+                      ),
+                      child: Text(Ar.preview30,
+                          style: id.body(7.5,
+                              color: id.text,
+                              weight: FontWeight.w700,
+                              height: 1.1)),
+                    ),
+                  ],
                   if (oneVersion) ...<Widget>[
                     const SizedBox(width: 5),
                     Container(

@@ -235,6 +235,7 @@ class LiveLikedScreen extends StatelessWidget {
                                   active:
                                       scope.player.current?.id == liked[i].id,
                                   cover: liked[i].artworkMedium(),
+preview: liked[i].previewOnly,
                                 ),
                               ),
                           ],
@@ -321,6 +322,7 @@ class LiveUserPlaylistScreen extends StatelessWidget {
                                   active: scope.player.current?.id ==
                                       playlist.tracks[i].id,
                                   cover: playlist.tracks[i].artworkMedium(),
+preview: playlist.tracks[i].previewOnly,
                                 ),
                               ),
                           ],

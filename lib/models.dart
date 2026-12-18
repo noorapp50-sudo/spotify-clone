@@ -112,6 +112,7 @@ class Track {
     this.transcodings = const <Transcoding>[],
     this.trackAuthorization,
     this.videoId,
+    this.previewOnly = false,
   });
 
   final int id;
@@ -131,6 +132,10 @@ class Track {
   final String? trackAuthorization;
   /// The catalogue's own id for this track, when it has one.
   final String? videoId;
+
+  /// True once the audio behind this track is known to be a short preview
+  /// rather than the whole song. The list and the player say so.
+  bool previewOnly;
 
   Duration get duration => Duration(milliseconds: durationMs);
 

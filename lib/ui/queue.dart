@@ -63,6 +63,7 @@ class LiveQueueScreen extends StatelessWidget {
                                   mb: Kit.megabytes(queue[i].durationMs),
                                   active: i == player.currentIndex,
                                   cover: queue[i].artworkMedium(),
+preview: queue[i].previewOnly,
                                 ),
                               ),
                           ],

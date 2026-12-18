@@ -194,6 +194,7 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
                 mb: Kit.megabytes(results.tracks[i].durationMs),
                 active: results.tracks[i].id == currentId,
                 cover: results.tracks[i].artworkMedium(),
+preview: results.tracks[i].previewOnly,
               ),
             ),
         ],
@@ -333,6 +334,7 @@ class _LiveArtistScreenState extends State<LiveArtistScreen> {
                                   active:
                                       scope.player.current?.id == _tracks[i].id,
                                   cover: _tracks[i].artworkMedium(),
+preview: _tracks[i].previewOnly,
                                 ),
                               ),
                           ],
