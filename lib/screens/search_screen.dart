@@ -198,7 +198,7 @@ class _SearchScreenState extends State<SearchScreen> {
             return TrackTile(
               track: track,
               showArtwork: true,
-              onTap: () => _play(results.tracks, i, 'Search: $_query'),
+              onTap: () => _play(results.tracks, i, _query),
               onMore: () => showTrackSheet(context, track),
             );
           }),
