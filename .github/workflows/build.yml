@@ -47,6 +47,10 @@ jobs:
       - name: Build release APK
         run: flutter build apk --release
 
+      - name: Short commit
+        id: commit
+        run: echo "short=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
+
       - name: Stage APK
         run: |
           mkdir -p out
@@ -57,10 +61,12 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Spotify v1.0.${{ github.run_number }}
+          tag_name: v1.0.${{ github.run_number }}-${{ steps.commit.outputs.short }}
+          name: Spotify v1.0.${{ github.run_number }} (${{ steps.commit.outputs.short }})
+          target_commitish: ${{ github.sha }}
           body: |
             Spotify-style music player for Android.
+            Built from commit ${{ github.sha }} (run ${{ github.run_number }}).
 
             Install: download `spotify-clone.apk` below and open it on the phone
             (allow install from this source when Android asks).
