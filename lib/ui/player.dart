@@ -131,8 +131,8 @@ class LivePlayerScreen extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                Kit.latin(Kit.duration(player.position.inMilliseconds), style: id.mono(10, color: id.muted)),
-                Kit.latin(Kit.duration(player.duration.inMilliseconds), style: id.mono(10, color: id.muted)),
+                Text(Kit.duration(player.position.inMilliseconds), style: id.body(11, color: id.muted)),
+                Text(Kit.duration(player.duration.inMilliseconds), style: id.body(11, color: id.muted)),
               ],
             ),
           ),
@@ -147,7 +147,8 @@ class LivePlayerScreen extends StatelessWidget {
       children: <Widget>[
         IconButton(
           onPressed: player.toggleShuffle,
-          icon: Glyph(G.spark, size: 16, color: player.shuffle ? id.accentAlt : id.muted),
+          icon: Icon(Icons.shuffle,
+              size: 20, color: player.shuffle ? id.accentAlt : id.muted),
         ),
         const SizedBox(width: 6),
         IconButton(
@@ -180,7 +181,8 @@ class LivePlayerScreen extends StatelessWidget {
         const SizedBox(width: 6),
         IconButton(
           onPressed: player.cycleRepeat,
-          icon: Glyph(G.eq, size: 16, color: player.repeat == RepeatMode.off ? id.muted : id.accentAlt),
+          icon: Icon(player.repeat == RepeatMode.one ? Icons.repeat_one : Icons.repeat,
+              size: 20, color: player.repeat == RepeatMode.off ? id.muted : id.accentAlt),
         ),
       ],
     );

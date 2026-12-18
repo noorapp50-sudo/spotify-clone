@@ -161,7 +161,7 @@ class IdTrackRow extends StatelessWidget {
             idCover(cover!, width: 38, height: 38, radius: id.radiusSmall),
             const SizedBox(width: 8),
           ] else ...<Widget>[
-            Text(index, style: id.mono(9, color: id.muted)),
+            Text(index, style: id.body(9, color: id.muted)),
             const SizedBox(width: 8),
           ],
           Expanded(
@@ -200,7 +200,7 @@ class IdTrackRow extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: <Widget>[
-              Text(duration, style: id.mono(9.5, color: id.text)),
+              Text(duration, style: id.body(9.5, color: id.text)),
               const SizedBox(height: 2),
               Text('$mb ${Ar.megabyte}', style: id.body(8.5, color: id.muted, height: 1.1)),
             ],
@@ -324,9 +324,9 @@ List<Widget> _clockPair(Identity id, String raw) {
   // "1:12 من 3:17": the current time first, so in RTL it sits on the right,
   // and the word between them so the pair cannot be read backwards.
   return <Widget>[
-    Text(parts[0].trim(), style: id.mono(8, color: id.muted)),
+    Text(parts[0].trim(), style: id.body(8, color: id.muted)),
     Text(' من ', style: id.body(8, color: id.muted)),
-    Text(parts[1].trim(), style: id.mono(8, color: id.muted)),
+    Text(parts[1].trim(), style: id.body(8, color: id.muted)),
   ];
 }
 
@@ -516,10 +516,10 @@ class IdNavBar extends StatelessWidget {
   final int activeIndex;
 
   static const List<List<Object>> _items = <List<Object>>[
-    <Object>[Ar.home, G.eq],
+    <Object>[Ar.home, G.grid],
     <Object>[Ar.search, G.search],
     <Object>[Ar.library, G.library],
-    <Object>[Ar.navTogether, G.eq],
+    <Object>[Ar.navTogether, G.radio],
   ];
 
   @override
