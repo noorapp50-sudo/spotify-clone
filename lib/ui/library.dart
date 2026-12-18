@@ -93,10 +93,8 @@ class _CassetteLibraryLiveScreenState extends State<CassetteLibraryLiveScreen> {
                     ),
                   ),
                   Expanded(
-                    child: _LibraryBody(
-                      empty: library.liked.isEmpty &&
-                          library.playlists.isEmpty &&
-                          library.recent.isEmpty,
+                    child: ListView(
+                      padding: const EdgeInsets.only(bottom: 16),
                       children: <Widget>[
                         GestureDetector(
                           onTap: () => Navigator.of(context).push(
@@ -197,27 +195,5 @@ class _CassetteLibraryLiveScreenState extends State<CassetteLibraryLiveScreen> {
         },
       ),
     );
-  }
-}
-
-class _LibraryBody extends StatelessWidget {
-  const _LibraryBody({required this.empty, required this.children});
-
-  final bool empty;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!empty) {
-      return ListView(
-          padding: const EdgeInsets.only(bottom: 16), children: children);
-    }
-    return CustomScrollView(slivers: <Widget>[
-      SliverFillRemaining(
-        hasScrollBody: false,
-        child: Column(
-            mainAxisAlignment: MainAxisAlignment.center, children: children),
-      ),
-    ]);
   }
 }

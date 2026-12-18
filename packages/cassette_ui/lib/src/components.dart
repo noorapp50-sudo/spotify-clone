@@ -595,7 +595,7 @@ class IdEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Align(
-      alignment: Alignment.center,
+      alignment: Alignment.topCenter,
       heightFactor: 1,
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 16),
