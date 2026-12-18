@@ -1,9 +1,41 @@
-/// Data model for the SoundCloud catalogue, shaped the way the UI wants it:
-/// a SoundCloud user is an artist, a SoundCloud set is a playlist, a track is
-/// a song.
+/// Data model for the catalogue, shaped the way the UI wants it: a channel is
+/// an artist, a playlist is a playlist, a song is a track.
 
 /// Set from Settings; when on, the UI asks for the smaller cover art.
 bool kDataSaver = false;
+
+/// The catalogue speaks in string ids (a YouTube videoId, a channel id, a
+/// playlist id); the app, the queue and the stored library speak in ints.
+/// This is the translation, kept in one place so nothing downstream changes.
+final Map<int, String> _sourceIds = <int, String>{};
+final Map<String, int> _idForSource = <String, int>{};
+
+int stableSourceId(String sourceId) {
+  final int? known = _idForSource[sourceId];
+  if (known != null) return known;
+  int h = 0xcbf29ce4842223;
+  for (final int c in sourceId.codeUnits) {
+    h = (h ^ c) & 0x1FFFFFFFFFFFFF;
+    h = (h * 0x100000001b3) & 0x1FFFFFFFFFFFFF;
+  }
+  if (h == 0) h = 1;
+  while (_sourceIds.containsKey(h)) {
+    if (_sourceIds[h] == sourceId) return h;
+    h = (h + 1) & 0x1FFFFFFFFFFFFF;
+    if (h == 0) h = 1;
+  }
+  _sourceIds[h] = sourceId;
+  _idForSource[sourceId] = h;
+  return h;
+}
+
+String? sourceIdForId(int id) => _sourceIds[id];
+
+void registerSourceId(int id, String sourceId) {
+  _sourceIds[id] = sourceId;
+  _idForSource[sourceId] = id;
+}
+
 
 String? artworkAt(String? url, String size) {
   if (url == null || url.isEmpty) return null;
@@ -79,6 +111,7 @@ class Track {
     this.streamable = true,
     this.transcodings = const <Transcoding>[],
     this.trackAuthorization,
+    this.videoId,
   });
 
   final int id;
@@ -96,6 +129,8 @@ class Track {
   final bool streamable;
   final List<Transcoding> transcodings;
   final String? trackAuthorization;
+  /// The catalogue's own id for this track, when it has one.
+  final String? videoId;
 
   Duration get duration => Duration(milliseconds: durationMs);
 
@@ -121,7 +156,7 @@ class Track {
       }
     }
     final String rawTitle = (json['title'] as String?)?.trim() ?? '';
-    return Track(
+    final Track built = Track(
       id: (json['id'] as num?)?.toInt() ?? 0,
       title: rawTitle.isEmpty ? 'Untitled' : rawTitle,
       durationMs: (json['duration'] as num?)?.toInt() ?? 0,
@@ -139,7 +174,11 @@ class Track {
       streamable: (json['streamable'] as bool?) ?? true,
       transcodings: transcodings,
       trackAuthorization: json['track_authorization'] as String?,
+      videoId: json['video_id'] as String?,
     );
+    final String? source = built.videoId;
+    if (source != null && built.id != 0) registerSourceId(built.id, source);
+    return built;
   }
 
   /// A trimmed form for local storage: no stream data, which is always
@@ -160,6 +199,7 @@ class Track {
         'release_date': releaseDate,
         'permalink_url': permalinkUrl,
         'streamable': streamable,
+        'video_id': videoId,
       };
 }
 
@@ -173,9 +213,12 @@ class Artist {
     this.trackCount = 0,
     this.permalinkUrl,
     this.bio,
+    this.sourceId,
   });
 
   final int id;
+  /// The catalogue's own id for this artist, when it has one.
+  final String? sourceId;
   final String name;
   final String? fullName;
   final String? avatarUrl;
@@ -220,9 +263,12 @@ class Playlist {
     this.isAlbum = false,
     this.tracks = const <Track>[],
     this.permalinkUrl,
+    this.sourceId,
   });
 
   final int id;
+  /// The catalogue's own id for this playlist, when it has one.
+  final String? sourceId;
   final String title;
   final int trackCount;
   final String userName;
