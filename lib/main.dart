@@ -11,6 +11,9 @@ import 'screens/splash_screen.dart';
 import 'theme.dart';
 import 'ui/embed_host.dart';
 
+/// The handler owns the hidden embed; the widget tree needs it for the host.
+late final AppAudioHandler audioHandler;
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -29,6 +32,7 @@ Future<void> main() async {
     ),
   );
 
+  audioHandler = handler;
   final PlayerController player = PlayerController(handler);
   handler.autoplayNotifier.value = library.autoplay;
   library.addListener(() => handler.autoplayNotifier.value = library.autoplay);
@@ -75,7 +79,7 @@ class SpotifyCloneApp extends StatelessWidget {
               Positioned(
                 left: 0,
                 top: 0,
-                child: EmbedHost(player: handler.embed),
+                child: EmbedHost(player: audioHandler.embed),
               ),
             ],
           ),
