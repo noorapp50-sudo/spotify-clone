@@ -39,7 +39,8 @@ class LivePlayerScreen extends StatelessWidget {
                     children: <Widget>[
                       IconButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        icon: Glyph(G.chevron, size: 20, color: id.text),
+                        icon: Glyph(G.chevron,
+                            size: 20, color: id.text, mirror: false),
                       ),
                       const Spacer(),
                       Text(player.isPlaying ? 'بيتشغّل دلوقتي' : 'واقف',

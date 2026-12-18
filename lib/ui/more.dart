@@ -52,7 +52,8 @@ class _LiveSettingsScreenState extends State<LiveSettingsScreen> {
                     children: <Widget>[
                       IconButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        icon: Glyph(G.chevron, size: 18, color: id.text),
+                        icon: Glyph(G.chevron,
+                            size: 18, color: id.text, mirror: false),
                       ),
                       Text(Ar.settings, style: id.display(18)),
                     ],
@@ -200,7 +201,8 @@ class LiveLikedScreen extends StatelessWidget {
                     children: <Widget>[
                       IconButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        icon: Glyph(G.chevron, size: 18, color: id.text),
+                        icon: Glyph(G.chevron,
+                            size: 18, color: id.text, mirror: false),
                       ),
                       Text('أغاني معجبة', style: id.display(18)),
                       const Spacer(),
@@ -278,7 +280,8 @@ class LiveUserPlaylistScreen extends StatelessWidget {
                     children: <Widget>[
                       IconButton(
                         onPressed: () => Navigator.of(context).pop(),
-                        icon: Glyph(G.chevron, size: 18, color: id.text),
+                        icon: Glyph(G.chevron,
+                            size: 18, color: id.text, mirror: false),
                       ),
                       Expanded(
                         child: Text(playlist.name,

@@ -694,7 +694,7 @@ class MusicApi {
     print('[ytmusic] refused video=$videoId tried=${order.join(',')} last=${lastReason ?? 'none'}');
     if (lastReason != null && lastReason.toLowerCase().contains('not a bot')) {
       throw ApiException(
-        'مش قادر أشغّل الأغنية دي من الشبكة دي دلوقتي، جرّب أغنية تانية أو شبكة تانية.',
+        'مش قادر أشغّل الأغنية دي على الشبكة دي دلوقتي.',
       );
     }
     throw ApiException('مش قادر أشغّل الأغنية دي دلوقتي، جرّب أغنية تانية.');

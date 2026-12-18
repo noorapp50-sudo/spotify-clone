@@ -297,7 +297,8 @@ class _LiveArtistScreenState extends State<LiveArtistScreen> {
                 children: <Widget>[
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: Glyph(G.chevron, size: 18, color: id.text),
+                    icon: Glyph(G.chevron,
+                        size: 18, color: id.text, mirror: false),
                   ),
                   Expanded(
                     child: Text(widget.artist.name,

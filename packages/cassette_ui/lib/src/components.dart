@@ -10,16 +10,21 @@ import 'strings.dart';
 /// If a component needs a decision the tokens cannot express, it becomes a
 /// token, not an `if (id.key == ...)`.
 
-
 /// A cover that can be either a bundled asset or a live URL. Real catalogue
 /// artwork arrives as a URL; the identity's demo art is an asset.
 Widget idCover(String path,
-    {required double width, required double height, double radius = 12, BoxFit fit = BoxFit.cover}) {
+    {required double width,
+    required double height,
+    double radius = 12,
+    BoxFit fit = BoxFit.cover}) {
   if (path.isEmpty) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
-      child: Container(width: width, height: height, color: kCassette.surfaceAlt,
-        child: Icon(Icons.music_note, color: kCassette.muted)),
+      child: Container(
+          width: width,
+          height: height,
+          color: kCassette.surfaceAlt,
+          child: Icon(Icons.music_note, color: kCassette.muted)),
     );
   }
   final Widget image = path.startsWith('http')
@@ -28,15 +33,17 @@ Widget idCover(String path,
           width: width,
           height: height,
           fit: fit,
-          errorBuilder: (BuildContext c, Object e, StackTrace? s) =>
-              Container(width: width, height: height, color: kCassette.surfaceAlt),
+          errorBuilder: (BuildContext c, Object e, StackTrace? s) => Container(
+              width: width, height: height, color: kCassette.surfaceAlt),
         )
-      : Image.asset(path, package: 'cassette_ui', width: width, height: height, fit: fit);
+      : Image.asset(path,
+          package: 'cassette_ui', width: width, height: height, fit: fit);
   return ClipRRect(borderRadius: BorderRadius.circular(radius), child: image);
 }
 
 class IdSectionHeader extends StatelessWidget {
-  const IdSectionHeader(this.id, this.title, {super.key, this.number, this.trailing});
+  const IdSectionHeader(this.id, this.title,
+      {super.key, this.number, this.trailing});
   final Identity id;
   final String title;
   final String? number;
@@ -49,15 +56,18 @@ class IdSectionHeader extends StatelessWidget {
       child: Row(
         children: <Widget>[
           if (number != null) ...<Widget>[
-            Text(number!, style: id.body(11, color: id.accent, weight: FontWeight.w800)),
+            Text(number!,
+                style: id.body(11, color: id.accent, weight: FontWeight.w800)),
             const SizedBox(width: 8),
           ],
           Text(title, style: id.display(18, height: 1.1)),
           const SizedBox(width: 10),
-          Expanded(child: Container(height: id.borderWidth * 0.7, color: id.line)),
+          Expanded(
+              child: Container(height: id.borderWidth * 0.7, color: id.line)),
           if (trailing != null) ...<Widget>[
             const SizedBox(width: 8),
-            Text(trailing!, style: id.body(9, color: id.accent, weight: FontWeight.w700)),
+            Text(trailing!,
+                style: id.body(9, color: id.accent, weight: FontWeight.w700)),
           ],
         ],
       ),
@@ -66,7 +76,8 @@ class IdSectionHeader extends StatelessWidget {
 }
 
 class IdChip extends StatelessWidget {
-  const IdChip(this.id, this.text, {super.key, this.icon, this.filled = false, this.trailing});
+  const IdChip(this.id, this.text,
+      {super.key, this.icon, this.filled = false, this.trailing});
   final Identity id;
   final String text;
   final G? icon;
@@ -86,10 +97,13 @@ class IdChip extends StatelessWidget {
             Glyph(icon!, size: 9, color: fg),
             const SizedBox(width: 4),
           ],
-          Text(text, style: id.body(9.5, color: fg, weight: FontWeight.w700, height: 1.1)),
+          Text(text,
+              style: id.body(9.5,
+                  color: fg, weight: FontWeight.w700, height: 1.1)),
           if (trailing != null) ...<Widget>[
             const SizedBox(width: 4),
-            Text(trailing!, style: id.mono(8, color: filled ? id.onAccent : id.muted)),
+            Text(trailing!,
+                style: id.mono(8, color: filled ? id.onAccent : id.muted)),
           ],
         ],
       ),
@@ -98,7 +112,8 @@ class IdChip extends StatelessWidget {
 }
 
 class IdButton extends StatelessWidget {
-  const IdButton(this.id, this.label, {super.key, this.icon, this.primary = true});
+  const IdButton(this.id, this.label,
+      {super.key, this.icon, this.primary = true});
   final Identity id;
   final String label;
   final G? icon;
@@ -111,7 +126,8 @@ class IdButton extends StatelessWidget {
       decoration: BoxDecoration(
         color: primary ? id.accent : Colors.transparent,
         borderRadius: BorderRadius.circular(id.radiusSmall + 2),
-        border: Border.all(color: primary ? id.accent : id.line, width: id.borderWidth),
+        border: Border.all(
+            color: primary ? id.accent : id.line, width: id.borderWidth),
         boxShadow: <BoxShadow>[
           if (id.hardShadow && primary)
             BoxShadow(color: id.line, offset: id.shadowOffset, blurRadius: 0),
@@ -126,7 +142,9 @@ class IdButton extends StatelessWidget {
           ],
           Text(label,
               style: id.body(10.5,
-                  color: primary ? id.onAccent : id.text, weight: FontWeight.w700, height: 1.1)),
+                  color: primary ? id.onAccent : id.text,
+                  weight: FontWeight.w700,
+                  height: 1.1)),
         ],
       ),
     );
@@ -178,7 +196,8 @@ class IdTrackRow extends StatelessWidget {
                 Text(title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: id.body(12.5, weight: FontWeight.w700, height: 1.15)),
+                    style:
+                        id.body(12.5, weight: FontWeight.w700, height: 1.15)),
                 const SizedBox(height: 2),
                 Row(children: <Widget>[
                   Flexible(
@@ -190,13 +209,17 @@ class IdTrackRow extends StatelessWidget {
                   if (oneVersion) ...<Widget>[
                     const SizedBox(width: 5),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 1),
                       decoration: BoxDecoration(
                         color: id.accentAlt.withOpacity(0.16),
                         borderRadius: BorderRadius.circular(3),
                       ),
                       child: Text(Ar.oneVersion,
-                          style: id.body(7.5, color: id.accentAlt, weight: FontWeight.w700, height: 1.1)),
+                          style: id.body(7.5,
+                              color: id.accentAlt,
+                              weight: FontWeight.w700,
+                              height: 1.1)),
                     ),
                   ],
                 ]),
@@ -209,7 +232,8 @@ class IdTrackRow extends StatelessWidget {
             children: <Widget>[
               Text(duration, style: id.body(9.5, color: id.text)),
               const SizedBox(height: 2),
-              Text('حوالي $mb ${Ar.megabyte}', style: id.body(8.5, color: id.muted, height: 1.1)),
+              Text('حوالي $mb ${Ar.megabyte}',
+                  style: id.body(8.5, color: id.muted, height: 1.1)),
             ],
           ),
         ],
@@ -278,7 +302,9 @@ class IdDataMeter extends StatelessWidget {
                 ),
               const Spacer(),
               if (action != null)
-                Text(action!, style: id.body(8.5, color: id.accent, weight: FontWeight.w700)),
+                Text(action!,
+                    style: id.body(8.5,
+                        color: id.accent, weight: FontWeight.w700)),
             ]),
           ],
         ],
@@ -373,7 +399,8 @@ class IdMiniPlayer extends StatelessWidget {
         children: <Widget>[
           ClipRRect(
             borderRadius: BorderRadius.circular(id.radiusSmall),
-            child: idCover(cover, width: 36, height: 36, radius: id.radiusSmall),
+            child:
+                idCover(cover, width: 36, height: 36, radius: id.radiusSmall),
           ),
           const SizedBox(width: 9),
           Expanded(
@@ -383,7 +410,8 @@ class IdMiniPlayer extends StatelessWidget {
                 Text(title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: id.body(11.5, weight: FontWeight.w700, height: 1.15)),
+                    style:
+                        id.body(11.5, weight: FontWeight.w700, height: 1.15)),
                 Row(
                   children: <Widget>[
                     Flexible(
@@ -393,7 +421,8 @@ class IdMiniPlayer extends StatelessWidget {
                           style: id.body(8.5, color: id.muted, height: 1.2)),
                     ),
                     if (time != null) ...<Widget>[
-                      Text(' · ', style: id.body(8.5, color: id.muted, height: 1.2)),
+                      Text(' · ',
+                          style: id.body(8.5, color: id.muted, height: 1.2)),
                       // Current time first, so in RTL it sits on the right like
                       // the player and the karaoke foot. The two numbers are
                       // separate boxes so the text engine cannot re-order them.
@@ -418,7 +447,8 @@ class IdMiniPlayer extends StatelessWidget {
             child: Container(
               width: 28,
               height: 28,
-              decoration: BoxDecoration(color: id.accent, shape: BoxShape.circle),
+              decoration:
+                  BoxDecoration(color: id.accent, shape: BoxShape.circle),
               child: Center(
                   child: Glyph(isPlaying ? G.pause : G.play,
                       size: 9, color: id.onAccent, mirror: false)),
@@ -436,7 +466,8 @@ class IdMiniPlayer extends StatelessWidget {
 }
 
 class IdStatBars extends StatelessWidget {
-  const IdStatBars(this.id, {super.key, required this.values, required this.labels, this.title});
+  const IdStatBars(this.id,
+      {super.key, required this.values, required this.labels, this.title});
   final Identity id;
   final List<double> values;
   final List<String> labels;
@@ -523,15 +554,21 @@ class IdNavBar extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                   decoration: BoxDecoration(
-                    color: active ? id.accent.withOpacity(id.outlineOnly ? 0.0 : 0.14) : Colors.transparent,
+                    color: active
+                        ? id.accent.withOpacity(id.outlineOnly ? 0.0 : 0.14)
+                        : Colors.transparent,
                     borderRadius: BorderRadius.circular(id.radiusSmall),
                     border: Border.all(
-                        color: active && id.outlineOnly ? id.accent : Colors.transparent,
+                        color: active && id.outlineOnly
+                            ? id.accent
+                            : Colors.transparent,
                         width: id.borderWidth),
                   ),
-                  child: Glyph(e.value[1] as G, size: 14, color: active ? id.accent : id.muted),
+                  child: Glyph(e.value[1] as G,
+                      size: 14, color: active ? id.accent : id.muted),
                 ),
                 const SizedBox(height: 3),
                 Text(e.value[0] as String,
@@ -549,40 +586,47 @@ class IdNavBar extends StatelessWidget {
 }
 
 class IdEmptyState extends StatelessWidget {
-  const IdEmptyState(this.id, {super.key, this.title = Ar.emptyTitle, this.hint = Ar.emptyHint});
+  const IdEmptyState(this.id,
+      {super.key, this.title = Ar.emptyTitle, this.hint = Ar.emptyHint});
   final Identity id;
   final String title;
   final String hint;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      decoration: id.card(fill: id.surfaceAlt, shadow: false),
-      child: Row(
-        children: <Widget>[
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: id.line, width: id.borderWidth),
+    return Align(
+      alignment: Alignment.center,
+      heightFactor: 1,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        decoration: id.card(fill: id.surfaceAlt, shadow: false),
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: id.line, width: id.borderWidth),
+              ),
+              child: Center(child: Glyph(G.search, size: 14, color: id.muted)),
             ),
-            child: Center(child: Glyph(G.search, size: 14, color: id.muted)),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(title, style: id.body(11, weight: FontWeight.w700, height: 1.2)),
-                const SizedBox(height: 2),
-                Text(hint, style: id.body(9, color: id.muted, height: 1.2)),
-              ],
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(title,
+                      style: id.body(11, weight: FontWeight.w700, height: 1.2)),
+                  const SizedBox(height: 2),
+                  Text(hint, style: id.body(9, color: id.muted, height: 1.2)),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -591,7 +635,11 @@ class IdEmptyState extends StatelessWidget {
 /// The sheet that proves the system: the same widgets, drawn by three identities.
 class IdPlaylistCover extends StatelessWidget {
   const IdPlaylistCover(this.id,
-      {super.key, required this.name, this.size = 58, this.radius, this.fillWidth = false});
+      {super.key,
+      required this.name,
+      this.size = 58,
+      this.radius,
+      this.fillWidth = false});
   final Identity id;
   final String name;
   final double size;
@@ -602,7 +650,8 @@ class IdPlaylistCover extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final int seed = name.codeUnits.fold<int>(7, (int a, int b) => (a * 31 + b) % 9973);
+    final int seed =
+        name.codeUnits.fold<int>(7, (int a, int b) => (a * 31 + b) % 9973);
     final bool acid = seed % 2 == 0;
     final Color field = acid ? id.accentAlt : id.accent;
     final Color shell = id.text;
@@ -622,7 +671,10 @@ class IdPlaylistCover extends StatelessWidget {
           children: <Widget>[
             CustomPaint(
                 painter: _CoverPainter(
-                    tilt: (seed % 7 - 3) * 0.012, shell: shell, hole: field, ink: ink)),
+                    tilt: (seed % 7 - 3) * 0.012,
+                    shell: shell,
+                    hole: field,
+                    ink: ink)),
             // the name, printed on a band the way a sleeve would carry it
             Positioned(
               right: 0,
@@ -652,7 +704,11 @@ class IdPlaylistCover extends StatelessWidget {
 /// window, and the screw holes. This is the identity's own object, so a cover
 /// the app makes looks made, not borrowed.
 class _CoverPainter extends CustomPainter {
-  _CoverPainter({required this.tilt, required this.shell, required this.hole, required this.ink});
+  _CoverPainter(
+      {required this.tilt,
+      required this.shell,
+      required this.hole,
+      required this.ink});
   final double tilt;
   final Color shell;
   final Color hole;
@@ -666,16 +722,21 @@ class _CoverPainter extends CustomPainter {
     canvas.save();
     canvas.translate(w / 2, h / 2);
     canvas.rotate(tilt);
-    final Rect body = Rect.fromCenter(center: Offset.zero, width: w * 0.78, height: h * 0.66);
-    final RRect shellRR = RRect.fromRectAndRadius(body, Radius.circular(w * 0.05));
+    final Rect body =
+        Rect.fromCenter(center: Offset.zero, width: w * 0.78, height: h * 0.66);
+    final RRect shellRR =
+        RRect.fromRectAndRadius(body, Radius.circular(w * 0.05));
     fill.color = shell;
     canvas.drawRRect(shellRR, fill);
 
     // the window the tape shows through
     final Rect win = Rect.fromCenter(
-        center: Offset(0, body.height * 0.10), width: body.width * 0.62, height: body.height * 0.42);
+        center: Offset(0, body.height * 0.10),
+        width: body.width * 0.62,
+        height: body.height * 0.42);
     fill.color = hole;
-    canvas.drawRRect(RRect.fromRectAndRadius(win, Radius.circular(w * 0.02)), fill);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(win, Radius.circular(w * 0.02)), fill);
 
     // reels
     final double r = body.height * 0.20;
@@ -704,5 +765,8 @@ class _CoverPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _CoverPainter old) =>
-      old.tilt != tilt || old.shell != shell || old.hole != hole || old.ink != ink;
+      old.tilt != tilt ||
+      old.shell != shell ||
+      old.hole != hole ||
+      old.ink != ink;
 }
