@@ -12,7 +12,7 @@ enum RepeatMode { off, all, one }
 /// Playback engine. Owns the queue and the just_audio player, and publishes
 /// what the system notification and the lock screen need.
 class AppAudioHandler extends BaseAudioHandler with SeekHandler {
-  AppAudioHandler({required this.api}) {
+  AppAudioHandler({required this.api, this.localPath}) {
     player.playbackEventStream.map(_transformEvent).pipe(playbackState);
     player.processingStateStream.listen((ProcessingState state) {
       if (state == ProcessingState.completed) {
@@ -22,12 +22,16 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   final SoundCloudApi api;
+  final String? Function(int)? localPath;
+  int? _loadedId;
   final AudioPlayer player = AudioPlayer();
 
   final ValueNotifier<Track?> trackNotifier = ValueNotifier<Track?>(null);
-  final ValueNotifier<List<Track>> queueNotifier = ValueNotifier<List<Track>>(<Track>[]);
+  final ValueNotifier<List<Track>> queueNotifier =
+      ValueNotifier<List<Track>>(<Track>[]);
   final ValueNotifier<bool> shuffleNotifier = ValueNotifier<bool>(false);
-  final ValueNotifier<RepeatMode> repeatNotifier = ValueNotifier<RepeatMode>(RepeatMode.off);
+  final ValueNotifier<RepeatMode> repeatNotifier =
+      ValueNotifier<RepeatMode>(RepeatMode.off);
   final ValueNotifier<String?> errorNotifier = ValueNotifier<String?>(null);
   final ValueNotifier<String> contextNotifier = ValueNotifier<String>('');
   final ValueNotifier<bool> autoplayNotifier = ValueNotifier<bool>(true);
@@ -70,7 +74,8 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
     );
   }
 
-  Future<void> playQueue(List<Track> tracks, int startIndex, {String context = ''}) async {
+  Future<void> playQueue(List<Track> tracks, int startIndex,
+      {String context = ''}) async {
     if (tracks.isEmpty) return;
     _queue = List<Track>.from(tracks);
     queueNotifier.value = List<Track>.from(_queue);
@@ -83,6 +88,7 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> _load(int index) async {
     if (index < 0 || index >= _queue.length) return;
     _index = index;
+    _loadedId = null;
     final Track track = _queue[index];
     trackNotifier.value = track;
     final String? art = track.artworkLarge();
@@ -90,24 +96,35 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
       id: '${track.id}',
       title: track.title,
       artist: track.artistName,
-      album: contextNotifier.value.isEmpty ? 'SoundCloud' : contextNotifier.value,
+      album: contextNotifier.value.isEmpty ? 'كاسيت' : contextNotifier.value,
       artUri: (art == null || art.isEmpty) ? null : Uri.tryParse(art),
       duration: track.duration,
     ));
     final int token = ++_loadToken;
     _resolving = true;
     try {
-      final String url = await api.streamUrl(track.id);
+      await player.stop();
       if (token != _loadToken) return;
-      await player.setUrl(url);
+      if (track.id < 0) {
+        final String? path = localPath?.call(track.id);
+        if (path == null)
+          throw ApiException('الملف مش موجود في المكتبة المحلية.');
+        await player.setFilePath(path);
+      } else {
+        final String url = await api.streamUrl(track.id);
+        if (token != _loadToken) return;
+        await player.setUrl(url);
+      }
       if (token != _loadToken) return;
+      _loadedId = track.id;
       _resolving = false;
       await player.play();
     } catch (error) {
       if (token != _loadToken) return;
       _resolving = false;
-      errorNotifier.value =
-          error is ApiException ? error.message : 'Could not play this track.';
+      errorNotifier.value = error is ApiException
+          ? error.message
+          : 'مش قادر أشغّل الصوت ده دلوقتي.';
       // A dead stream should not leave the transport stuck mid-track.
       if (player.processingState != ProcessingState.idle) {
         await player.pause();
@@ -149,7 +166,8 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
     if (seed == null) return false;
     _autoplayLoading = true;
     try {
-      final List<Track> found = await api.searchTracks(seed.artistName, limit: 10);
+      final List<Track> found =
+          await api.searchTracks(seed.artistName, limit: 10);
       final Set<int> known = _queue.map((Track t) => t.id).toSet();
       final List<Track> fresh = found
           .where((Track t) => !known.contains(t.id) && t.id != seed.id)
@@ -169,7 +187,12 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
 
   @override
   Future<void> play() async {
-    if (_queue.isEmpty) return;
+    if (_queue.isEmpty || _resolving) return;
+    if (_loadedId != currentTrack?.id ||
+        player.processingState == ProcessingState.idle) {
+      await _load(_index);
+      return;
+    }
     if (player.processingState == ProcessingState.completed) {
       await player.seek(Duration.zero);
     }
@@ -177,13 +200,22 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   @override
-  Future<void> pause() => player.pause();
+  Future<void> pause() {
+    if (_resolving) {
+      _loadToken++;
+      _resolving = false;
+    }
+    return player.pause();
+  }
 
   @override
   Future<void> seek(Duration position) => player.seek(position);
 
   @override
   Future<void> stop() async {
+    _loadToken++;
+    _resolving = false;
+    _loadedId = null;
     await player.stop();
     await super.stop();
   }

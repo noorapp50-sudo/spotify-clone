@@ -4,8 +4,7 @@ import 'package:flutter/material.dart';
 /// Small shared helpers for the «كاسيت» screens: numbers, covers and the
 /// shell pieces every screen repeats.
 ///
-/// Number rules, from RULES.md: times, durations and sizes are Latin digits in
-/// the mono face; counts written in prose are Arabic-Indic in the body face.
+/// Use Arabic-Indic digits for app-generated numbers in the Arabic face.
 class Kit {
   const Kit._();
 
@@ -32,9 +31,22 @@ class Kit {
   }
 
   /// "١٢" for a count written in prose.
-  static String count(int n) {
-    const List<String> digits = <String>['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-    return n.toString().split('').map((String d) {
+  static String count(int n) => digits(n.toString());
+
+  static String digits(String value) {
+    const List<String> digits = <String>[
+      '٠',
+      '١',
+      '٢',
+      '٣',
+      '٤',
+      '٥',
+      '٦',
+      '٧',
+      '٨',
+      '٩'
+    ];
+    return value.split('').map((String d) {
       final int? v = int.tryParse(d);
       return v == null ? d : digits[v];
     }).join();

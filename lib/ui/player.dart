@@ -22,11 +22,13 @@ class LivePlayerScreen extends StatelessWidget {
       backgroundColor: id.bg,
       body: SafeArea(
         child: AnimatedBuilder(
-          animation: player,
+          animation: Listenable.merge(<Listenable>[player, scope.library]),
           builder: (BuildContext context, _) {
             final Track? track = player.current;
             if (track == null) {
-              return Center(child: IdEmptyState(id, title: Ar.emptyTitle, hint: Ar.askInArabic));
+              return Center(
+                  child: IdEmptyState(id,
+                      title: Ar.emptyTitle, hint: Ar.askInArabic));
             }
             final bool liked = scope.library.isLiked(track.id);
             return Column(
@@ -40,11 +42,34 @@ class LivePlayerScreen extends StatelessWidget {
                         icon: Glyph(G.chevron, size: 20, color: id.text),
                       ),
                       const Spacer(),
-                      Text('بيتشغّل دلوقتي', style: id.body(9.5, color: id.muted)),
+                      Text('بيتشغّل دلوقتي',
+                          style: id.body(9.5, color: id.muted)),
                       const Spacer(),
+                      PopupMenuButton<int>(
+                        tooltip: 'مؤقت النوم',
+                        icon: Icon(Icons.bedtime_outlined,
+                            color: player.sleepDeadline == null
+                                ? id.muted
+                                : id.accentAlt),
+                        onSelected: (int minutes) => player.setSleepTimer(
+                          minutes == 0 ? null : Duration(minutes: minutes),
+                        ),
+                        itemBuilder: (_) => <PopupMenuEntry<int>>[
+                          for (final int minutes in <int>[15, 30, 45, 60])
+                            PopupMenuItem<int>(
+                                value: minutes,
+                                child: Text('${Kit.count(minutes)} دقيقة')),
+                          if (player.sleepDeadline != null)
+                            const PopupMenuItem<int>(
+                                value: 0, child: Text('إلغاء المؤقت')),
+                        ],
+                      ),
                       IconButton(
+                        key: const ValueKey('cassette-queue'),
+                        tooltip: 'الطابور',
                         onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => const LiveQueueScreen()),
+                          MaterialPageRoute<void>(
+                              builder: (_) => const LiveQueueScreen()),
                         ),
                         icon: Glyph(G.eq, size: 18, color: id.text),
                       ),
@@ -56,7 +81,10 @@ class LivePlayerScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 28),
                   child: AspectRatio(
                     aspectRatio: 1,
-                    child: idCover(track.artworkLarge() ?? '', width: double.infinity, height: double.infinity, radius: id.radiusCard),
+                    child: idCover(track.artworkLarge() ?? '',
+                        width: double.infinity,
+                        height: double.infinity,
+                        radius: id.radiusCard),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -82,13 +110,18 @@ class LivePlayerScreen extends StatelessWidget {
                       ),
                       GestureDetector(
                         onTap: () => scope.library.toggleLike(track),
-                        child: Glyph(G.heart, size: 20, color: liked ? id.accent : id.muted),
+                        child: Glyph(G.heart,
+                            size: 20, color: liked ? id.accent : id.muted),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: 10),
-                _progress(context, id, player),
+                StreamBuilder<Duration>(
+                  stream: player.positionStream,
+                  builder: (BuildContext context, _) =>
+                      _progress(context, id, player),
+                ),
                 const SizedBox(height: 6),
                 _controls(id, player),
                 const SizedBox(height: 18),
@@ -102,7 +135,8 @@ class LivePlayerScreen extends StatelessWidget {
 
   Widget _progress(BuildContext context, Identity id, PlayerController player) {
     final double total = player.duration.inMilliseconds.toDouble();
-    final double done = player.position.inMilliseconds.toDouble().clamp(0, total);
+    final double done =
+        player.position.inMilliseconds.toDouble().clamp(0, total);
     final double value = total <= 0 ? 0 : (done / total);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -131,8 +165,10 @@ class LivePlayerScreen extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                Text(Kit.duration(player.position.inMilliseconds), style: id.body(11, color: id.muted)),
-                Text(Kit.duration(player.duration.inMilliseconds), style: id.body(11, color: id.muted)),
+                Text(Kit.duration(player.position.inMilliseconds),
+                    style: id.body(11, color: id.muted)),
+                Text(Kit.duration(player.duration.inMilliseconds),
+                    style: id.body(11, color: id.muted)),
               ],
             ),
           ),
@@ -165,11 +201,14 @@ class LivePlayerScreen extends StatelessWidget {
               color: id.accent,
               shape: BoxShape.circle,
               boxShadow: id.hardShadow
-                  ? <BoxShadow>[BoxShadow(color: id.bgAlt, offset: id.shadowOffset)]
+                  ? <BoxShadow>[
+                      BoxShadow(color: id.bgAlt, offset: id.shadowOffset)
+                    ]
                   : null,
             ),
             child: Center(
-              child: Glyph(player.isPlaying ? G.pause : G.play, size: 26, color: id.onAccent, mirror: false),
+              child: Glyph(player.isPlaying ? G.pause : G.play,
+                  size: 26, color: id.onAccent, mirror: false),
             ),
           ),
         ),
@@ -181,8 +220,10 @@ class LivePlayerScreen extends StatelessWidget {
         const SizedBox(width: 6),
         IconButton(
           onPressed: player.cycleRepeat,
-          icon: Icon(player.repeat == RepeatMode.one ? Icons.repeat_one : Icons.repeat,
-              size: 20, color: player.repeat == RepeatMode.off ? id.muted : id.accentAlt),
+          icon: Icon(
+              player.repeat == RepeatMode.one ? Icons.repeat_one : Icons.repeat,
+              size: 20,
+              color: player.repeat == RepeatMode.off ? id.muted : id.accentAlt),
         ),
       ],
     );

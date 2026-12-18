@@ -38,7 +38,8 @@ class _CassetteHomeScreenState extends State<CassetteHomeScreen> {
     try {
       final List<Track> picks = await scope.api.charts(limit: 8);
       final List<Track> arabic = await scope.api.searchTracks('عربي', limit: 8);
-      final List<Playlist> lists = await scope.api.searchPlaylists('عربي', limit: 6);
+      final List<Playlist> lists =
+          await scope.api.searchPlaylists('عربي', limit: 6);
       if (!mounted) return;
       setState(() {
         _picks = picks;
@@ -50,7 +51,9 @@ class _CassetteHomeScreenState extends State<CassetteHomeScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = error is ApiException ? error.message : 'مش قادر أجيب الأغاني دلوقتي.';
+        _error = error is ApiException
+            ? error.message
+            : 'مش قادر أجيب الأغاني دلوقتي.';
       });
     }
   }
@@ -70,7 +73,8 @@ class _CassetteHomeScreenState extends State<CassetteHomeScreen> {
       child: Stack(
         children: <Widget>[
           if (id.grain)
-            const Positioned.fill(child: Grain(color: Color(0x12F2E7CF), step: 5)),
+            const Positioned.fill(
+                child: Grain(color: Color(0x12F2E7CF), step: 5)),
           Column(
             children: <Widget>[
               _BrandBar(id: id, name: library.displayName),
@@ -80,6 +84,7 @@ class _CassetteHomeScreenState extends State<CassetteHomeScreen> {
                   backgroundColor: id.surfaceAlt,
                   onRefresh: _load,
                   child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.only(bottom: 16),
                     children: <Widget>[
                       if (_loading) ...<Widget>[
@@ -90,12 +95,14 @@ class _CassetteHomeScreenState extends State<CassetteHomeScreen> {
                         IdEmptyState(id, title: 'مفيش نت', hint: _error!),
                         const SizedBox(height: 8),
                         Center(
-                          child: IdButton(id, Ar.retry, icon: G.bolt, primary: false),
+                          child: TextButton(
+                              onPressed: _load, child: const Text(Ar.retry)),
                         ),
                       ] else ...<Widget>[
                         IdSectionHeader(id, Ar.tapePicks, number: '٠١'),
                         ..._rows(id, _picks, _play),
-                        IdSectionHeader(id, 'عربي', number: '٠٢',
+                        IdSectionHeader(id, 'عربي',
+                            number: '٠٢',
                             trailing: '${Kit.count(_arabic.length)} أغنية'),
                         ..._rows(id, _arabic, (List<Track> l, int i) {
                           AppScope.of(context)
@@ -118,7 +125,8 @@ class _CassetteHomeScreenState extends State<CassetteHomeScreen> {
     );
   }
 
-  List<Widget> _rows(Identity id, List<Track> tracks, void Function(List<Track>, int) onTap) {
+  List<Widget> _rows(
+      Identity id, List<Track> tracks, void Function(List<Track>, int) onTap) {
     final AppScope scope = AppScope.of(context);
     final int currentId = scope.player.current?.id ?? 0;
     return <Widget>[
@@ -152,14 +160,16 @@ class _CassetteHomeScreenState extends State<CassetteHomeScreen> {
           final Playlist p = lists[i];
           return GestureDetector(
             onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => LivePlaylistScreen(playlist: p)),
+              MaterialPageRoute<void>(
+                  builder: (_) => LivePlaylistScreen(playlist: p)),
             ),
             child: SizedBox(
               width: 116,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  idCover(p.artworkUrl ?? '', width: 116, height: 116, radius: id.radiusCard),
+                  idCover(p.artworkUrl ?? '',
+                      width: 116, height: 116, radius: id.radiusCard),
                   const SizedBox(height: 6),
                   Text(p.title,
                       maxLines: 2,
@@ -221,7 +231,8 @@ class _BrandBar extends StatelessWidget {
               borderRadius: BorderRadius.circular(id.radiusSmall),
             ),
             child: Text(Ar.noAccount,
-                style: id.body(9, color: id.accentAlt, weight: FontWeight.w700, height: 1.1)),
+                style: id.body(9,
+                    color: id.accentAlt, weight: FontWeight.w700, height: 1.1)),
           ),
         ],
       ),
@@ -244,15 +255,20 @@ class _LivePlaylistScreenState extends State<LivePlaylistScreen> {
   bool _loading = true;
   String? _error;
 
+  bool _started = false;
+
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
     _load();
   }
 
   Future<void> _load() async {
     try {
-      final Playlist full = await AppScope.of(context).api.playlist(widget.playlist.id);
+      final Playlist full =
+          await AppScope.of(context).api.playlist(widget.playlist.id);
       if (!mounted) return;
       setState(() {
         _full = full;
@@ -262,7 +278,8 @@ class _LivePlaylistScreenState extends State<LivePlaylistScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = error is ApiException ? error.message : 'مش قادر أفتح القائمة.';
+        _error =
+            error is ApiException ? error.message : 'مش قادر أفتح القائمة.';
       });
     }
   }
@@ -285,7 +302,11 @@ class _LivePlaylistScreenState extends State<LivePlaylistScreen> {
                     onPressed: () => Navigator.of(context).pop(),
                     icon: Glyph(G.chevron, size: 18, color: id.text),
                   ),
-                  Expanded(child: Text(p.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: id.display(17))),
+                  Expanded(
+                      child: Text(p.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: id.display(17))),
                 ],
               ),
             ),
@@ -301,16 +322,18 @@ class _LivePlaylistScreenState extends State<LivePlaylistScreen> {
                               GestureDetector(
                                 onTap: () => scope.player
                                     .playQueue(p.tracks, i, context: p.title),
-                                onLongPress: () =>
-                                    showCassetteTrackSheet(context, p.tracks[i]),
+                                onLongPress: () => showCassetteTrackSheet(
+                                    context, p.tracks[i]),
                                 child: IdTrackRow(
                                   id,
                                   index: Kit.index(i),
                                   title: p.tracks[i].title,
                                   artist: p.tracks[i].artistName,
-                                  duration: Kit.duration(p.tracks[i].durationMs),
+                                  duration:
+                                      Kit.duration(p.tracks[i].durationMs),
                                   mb: Kit.megabytes(p.tracks[i].durationMs),
-                                  active: scope.player.current?.id == p.tracks[i].id,
+                                  active: scope.player.current?.id ==
+                                      p.tracks[i].id,
                                   cover: p.tracks[i].artworkMedium(),
                                 ),
                               ),

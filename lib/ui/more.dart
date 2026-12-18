@@ -70,13 +70,15 @@ class _LiveSettingsScreenState extends State<LiveSettingsScreen> {
                           decoration: BoxDecoration(
                             color: id.surface,
                             borderRadius: BorderRadius.circular(id.radiusSmall),
-                            border: Border.all(color: id.line, width: id.borderWidth),
+                            border: Border.all(
+                                color: id.line, width: id.borderWidth),
                           ),
                           child: TextField(
                             controller: _name,
                             style: id.body(14, color: id.text),
                             cursorColor: id.accent,
-                            onSubmitted: (String v) => library.setDisplayName(v.trim()),
+                            onSubmitted: (String v) =>
+                                library.setDisplayName(v.trim()),
                             decoration: InputDecoration(
                               border: InputBorder.none,
                               hintText: 'اكتب اسمك',
@@ -86,8 +88,12 @@ class _LiveSettingsScreenState extends State<LiveSettingsScreen> {
                         ),
                       ),
                       IdSectionHeader(id, 'التشغيل', number: '٠٢'),
-                      _switch(id, 'شغل في الخلفية', 'يكمل لما تقفل الشاشة',
-                          library.backgroundPlayback, library.setBackgroundPlayback),
+                      _switch(
+                          id,
+                          'شغل في الخلفية',
+                          'يكمل لما تقفل الشاشة',
+                          library.backgroundPlayback,
+                          library.setBackgroundPlayback),
                       _switch(id, 'كمّل لوحدك', 'يجيب أغاني شبه اللي بتسمعه',
                           library.autoplay, library.setAutoplay),
                       _switch(id, 'توفير البيانات', 'صور أصغر',
@@ -97,11 +103,15 @@ class _LiveSettingsScreenState extends State<LiveSettingsScreen> {
                         onTap: () {
                           scope.api.clearCache();
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('اتفضّى الكاش.', style: id.body(12))),
+                            SnackBar(
+                                content:
+                                    Text('اتفضّى الكاش.', style: id.body(12))),
                           );
                         },
-                        title: Text('افضي الكاش', style: id.body(13, weight: FontWeight.w700)),
-                        subtitle: Text('يمسح نتايج البحث المحفوظة', style: id.body(10, color: id.muted)),
+                        title: Text('افضي الكاش',
+                            style: id.body(13, weight: FontWeight.w700)),
+                        subtitle: Text('يمسح نتايج البحث المحفوظة',
+                            style: id.body(10, color: id.muted)),
                         trailing: Glyph(G.bolt, size: 16, color: id.accent),
                       ),
                       ListTile(
@@ -109,30 +119,38 @@ class _LiveSettingsScreenState extends State<LiveSettingsScreen> {
                           final bool? ok = await showDialog<bool>(
                             context: context,
                             builder: (BuildContext context) => AlertDialog(
-                              title: Text('تمسح كل حاجة؟', style: id.display(16)),
-                              content: Text('المعجبين والقوائم والاسم هيتشالوا.',
+                              title:
+                                  Text('تمسح كل حاجة؟', style: id.display(16)),
+                              content: Text(
+                                  'المعجبين والقوائم والاسم هيتشالوا.',
                                   style: id.body(12, color: id.muted)),
                               actions: <Widget>[
                                 TextButton(
-                                    onPressed: () => Navigator.of(context).pop(false),
-                                    child: Text(Ar.cancel, style: id.body(12, color: id.muted))),
+                                    onPressed: () =>
+                                        Navigator.of(context).pop(false),
+                                    child: Text(Ar.cancel,
+                                        style: id.body(12, color: id.muted))),
                                 TextButton(
-                                    onPressed: () => Navigator.of(context).pop(true),
-                                    child: Text('امسح', style: id.body(12, color: id.accent))),
+                                    onPressed: () =>
+                                        Navigator.of(context).pop(true),
+                                    child: Text('امسح',
+                                        style: id.body(12, color: id.accent))),
                               ],
                             ),
                           );
                           if (ok == true) await library.resetLibrary();
                         },
-                        title: Text('امسح المكتبة', style: id.body(13, weight: FontWeight.w700)),
-                        trailing: const Icon(Icons.delete_outline, color: Color(0xFFE91429), size: 18),
+                        title: Text('امسح المكتبة',
+                            style: id.body(13, weight: FontWeight.w700)),
+                        trailing: const Icon(Icons.delete_outline,
+                            color: Color(0xFFE91429), size: 18),
                       ),
                       IdSectionHeader(id, 'عن التطبيق', number: '٠٤'),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         child: Text(
                           'كاسيت ١.٠ — الكتالوج من يوتيوب ميوزك، وبيتحل على التليفون نفسه. '
-                          'مفيش حساب ومفيش حاجة بتطلع من جهازك.',
+                          'مفيش حساب. القوائم والإعجابات محفوظة على جهازك.',
                           style: id.body(11, color: id.muted, height: 1.5),
                         ),
                       ),
@@ -147,7 +165,8 @@ class _LiveSettingsScreenState extends State<LiveSettingsScreen> {
     );
   }
 
-  Widget _switch(Identity id, String title, String subtitle, bool value, ValueChanged<bool> onChanged) {
+  Widget _switch(Identity id, String title, String subtitle, bool value,
+      ValueChanged<bool> onChanged) {
     return SwitchListTile(
       value: value,
       onChanged: onChanged,
@@ -185,7 +204,8 @@ class LiveLikedScreen extends StatelessWidget {
                       ),
                       Text('أغاني معجبة', style: id.display(18)),
                       const Spacer(),
-                      Text('${Kit.count(liked.length)} أغنية', style: id.body(10, color: id.muted)),
+                      Text('${Kit.count(liked.length)} أغنية',
+                          style: id.body(10, color: id.muted)),
                     ],
                   ),
                 ),
@@ -199,8 +219,10 @@ class LiveLikedScreen extends StatelessWidget {
                           children: <Widget>[
                             for (int i = 0; i < liked.length; i++)
                               GestureDetector(
-                                onTap: () => scope.player.playQueue(liked, i, context: 'المعجبة'),
-                                onLongPress: () => showCassetteTrackSheet(context, liked[i]),
+                                onTap: () => scope.player
+                                    .playQueue(liked, i, context: 'المعجبة'),
+                                onLongPress: () =>
+                                    showCassetteTrackSheet(context, liked[i]),
                                 child: IdTrackRow(
                                   id,
                                   index: Kit.index(i),
@@ -208,7 +230,8 @@ class LiveLikedScreen extends StatelessWidget {
                                   artist: liked[i].artistName,
                                   duration: Kit.duration(liked[i].durationMs),
                                   mb: Kit.megabytes(liked[i].durationMs),
-                                  active: scope.player.current?.id == liked[i].id,
+                                  active:
+                                      scope.player.current?.id == liked[i].id,
                                   cover: liked[i].artworkMedium(),
                                 ),
                               ),
@@ -240,9 +263,12 @@ class LiveUserPlaylistScreen extends StatelessWidget {
         child: AnimatedBuilder(
           animation: scope.library,
           builder: (BuildContext context, _) {
-            final UserPlaylist? playlist = scope.library.playlistById(playlistId);
+            final UserPlaylist? playlist =
+                scope.library.playlistById(playlistId);
             if (playlist == null) {
-              return Center(child: IdEmptyState(id, title: 'القائمة مش موجودة', hint: ''));
+              return Center(
+                  child:
+                      IdEmptyState(id, title: 'القائمة مش موجودة', hint: ''));
             }
             return Column(
               children: <Widget>[
@@ -256,7 +282,9 @@ class LiveUserPlaylistScreen extends StatelessWidget {
                       ),
                       Expanded(
                         child: Text(playlist.name,
-                            maxLines: 1, overflow: TextOverflow.ellipsis, style: id.display(18)),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: id.display(18)),
                       ),
                       Text('${Kit.count(playlist.tracks.length)} أغنية',
                           style: id.body(10, color: id.muted)),
@@ -273,18 +301,22 @@ class LiveUserPlaylistScreen extends StatelessWidget {
                           children: <Widget>[
                             for (int i = 0; i < playlist.tracks.length; i++)
                               GestureDetector(
-                                onTap: () => scope.player
-                                    .playQueue(playlist.tracks, i, context: playlist.name),
-                                onLongPress: () =>
-                                    showCassetteTrackSheet(context, playlist.tracks[i]),
+                                onTap: () => scope.player.playQueue(
+                                    playlist.tracks, i,
+                                    context: playlist.name),
+                                onLongPress: () => showCassetteTrackSheet(
+                                    context, playlist.tracks[i]),
                                 child: IdTrackRow(
                                   id,
                                   index: Kit.index(i),
                                   title: playlist.tracks[i].title,
                                   artist: playlist.tracks[i].artistName,
-                                  duration: Kit.duration(playlist.tracks[i].durationMs),
-                                  mb: Kit.megabytes(playlist.tracks[i].durationMs),
-                                  active: scope.player.current?.id == playlist.tracks[i].id,
+                                  duration: Kit.duration(
+                                      playlist.tracks[i].durationMs),
+                                  mb: Kit.megabytes(
+                                      playlist.tracks[i].durationMs),
+                                  active: scope.player.current?.id ==
+                                      playlist.tracks[i].id,
                                   cover: playlist.tracks[i].artworkMedium(),
                                 ),
                               ),
@@ -294,90 +326,6 @@ class LiveUserPlaylistScreen extends StatelessWidget {
               ],
             );
           },
-        ),
-      ),
-    );
-  }
-}
-
-/// Radios: a seed, and the queue keeps itself going with autoplay.
-class LiveRadiosScreen extends StatelessWidget {
-  const LiveRadiosScreen({super.key});
-
-  static const List<List<String>> _seeds = <List<String>>[
-    <String>['حمو المرشدي', 'مهرجانات'],
-    <String>['عمرو دياب', 'رومانسي'],
-    <String>['تامر حسني', 'بوب عربي'],
-    <String>['فايزة أحمد', 'قديم'],
-    <String>['عبد الحليم حافظ', 'كلاسيك'],
-    <String>['ويجز', 'راب'],
-  ];
-
-  Future<void> _start(BuildContext context, String seed, String label) async {
-    final AppScope scope = AppScope.of(context);
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    try {
-      final List<Track> tracks = await scope.api.searchTracks(seed, limit: 20);
-      if (tracks.isEmpty) {
-        messenger.showSnackBar(SnackBar(
-            content: Text('مفيش حاجة للإذاعة دي دلوقتي.', style: kCassette.body(12))));
-        return;
-      }
-      await scope.player.playQueue(tracks, 0, context: 'إذاعة $label');
-    } catch (error) {
-      messenger.showSnackBar(SnackBar(
-          content: Text('مش قادر أفتح الإذاعة دلوقتي.', style: kCassette.body(12))));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    const Identity id = kCassette;
-    return Scaffold(
-      backgroundColor: id.bg,
-      body: SafeArea(
-        child: Column(
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
-              child: Row(
-                children: <Widget>[
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: Glyph(G.chevron, size: 18, color: id.text),
-                  ),
-                  Text(Ar.radios, style: id.display(18)),
-                  const Spacer(),
-                  Text(Ar.live, style: id.body(10, color: id.accentAlt)),
-                ],
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.only(bottom: 16),
-                children: <Widget>[
-                  IdSectionHeader(id, Ar.egyptRadios, number: '٠١'),
-                  for (int i = 0; i < _seeds.length; i++)
-                    ListTile(
-                      onTap: () => _start(context, _seeds[i][0], _seeds[i][1]),
-                      leading: Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          color: id.surfaceAlt,
-                          borderRadius: BorderRadius.circular(id.radiusSmall),
-                          border: Border.all(color: id.line, width: id.borderWidth),
-                        ),
-                        child: Center(child: Glyph(G.radio, size: 18, color: id.accent)),
-                      ),
-                      title: Text(_seeds[i][0], style: id.body(13, weight: FontWeight.w700)),
-                      subtitle: Text(_seeds[i][1], style: id.body(10, color: id.muted)),
-                      trailing: Glyph(G.play, size: 14, color: id.text, mirror: false),
-                    ),
-                ],
-              ),
-            ),
-          ],
         ),
       ),
     );
@@ -412,7 +360,8 @@ class LiveTogetherScreen extends StatelessWidget {
             Expanded(
               child: IdEmptyState(id,
                   title: 'مع بعض لسه مش شغالة',
-                  hint: 'السمع مع بعض محتاج سيرفر يوصّل التليفونين، والتطبيق ده شغال من غير سيرفر. '
+                  hint:
+                      'السمع مع بعض محتاج سيرفر يوصّل التليفونين، والتطبيق ده شغال من غير سيرفر. '
                       'لو حبيت، دي أول حاجة نضيفها بعد كده.'),
             ),
           ],
@@ -442,7 +391,8 @@ Future<void> showCassetteTrackSheet(BuildContext context, Track track) async {
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
               child: Row(
                 children: <Widget>[
-                  idCover(track.artworkMedium() ?? '', width: 44, height: 44, radius: id.radiusSmall),
+                  idCover(track.artworkMedium() ?? '',
+                      width: 44, height: 44, radius: id.radiusSmall),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -452,7 +402,8 @@ Future<void> showCassetteTrackSheet(BuildContext context, Track track) async {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: id.body(13, weight: FontWeight.w700)),
-                        Text(track.artistName, style: id.body(10, color: id.muted)),
+                        Text(track.artistName,
+                            style: id.body(10, color: id.muted)),
                       ],
                     ),
                   ),
@@ -464,7 +415,8 @@ Future<void> showCassetteTrackSheet(BuildContext context, Track track) async {
                 await scope.library.toggleLike(track);
                 if (sheetContext.mounted) Navigator.of(sheetContext).pop();
               },
-              leading: Glyph(G.heart, size: 18, color: liked ? id.accent : id.muted),
+              leading:
+                  Glyph(G.heart, size: 18, color: liked ? id.accent : id.muted),
               title: Text(liked ? 'شيلها من المعجبة' : 'ضيفها للمعجبة',
                   style: id.body(13, weight: FontWeight.w700)),
             ),
@@ -475,7 +427,8 @@ Future<void> showCassetteTrackSheet(BuildContext context, Track track) async {
                 await _addToPlaylist(context, track);
               },
               leading: Glyph(G.library, size: 18, color: id.text),
-              title: Text('ضيفها لقائمة', style: id.body(13, weight: FontWeight.w700)),
+              title: Text('ضيفها لقائمة',
+                  style: id.body(13, weight: FontWeight.w700)),
             ),
             const SizedBox(height: 8),
           ],
@@ -508,7 +461,8 @@ Future<void> _addToPlaylist(BuildContext context, Track track) async {
               onPressed: () => Navigator.of(context).pop(),
               child: Text(Ar.cancel, style: id.body(12, color: id.muted))),
           TextButton(
-              onPressed: () => Navigator.of(context).pop(controller.text.trim()),
+              onPressed: () =>
+                  Navigator.of(context).pop(controller.text.trim()),
               child: Text(Ar.done, style: id.body(12, color: id.accent))),
         ],
       ),
@@ -538,10 +492,14 @@ Future<void> _addToPlaylist(BuildContext context, Track track) async {
           for (final UserPlaylist p in library.playlists)
             ListTile(
               onTap: () async {
-                final bool added = await library.addTrackToPlaylist(p.id, track);
+                final bool added =
+                    await library.addTrackToPlaylist(p.id, track);
                 if (sheetContext.mounted) Navigator.of(sheetContext).pop();
                 messenger.showSnackBar(SnackBar(
-                    content: Text(added ? 'اتضافت في «${p.name}».' : 'هي موجودة في «${p.name}» أصلاً.',
+                    content: Text(
+                        added
+                            ? 'اتضافت في «${p.name}».'
+                            : 'هي موجودة في «${p.name}» أصلاً.',
                         style: id.body(12))));
               },
               leading: Glyph(G.library, size: 16, color: id.text),
@@ -553,4 +511,43 @@ Future<void> _addToPlaylist(BuildContext context, Track track) async {
       ),
     ),
   );
+}
+
+/// Local library counts only. Track durations are not time listened.
+class LiveStatsScreen extends StatelessWidget {
+  const LiveStatsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const Identity id = kCassette;
+    final LibraryStore library = AppScope.of(context).library;
+    return Scaffold(
+      appBar: AppBar(title: const Text('الإحصاءات')),
+      body: AnimatedBuilder(
+        animation: library,
+        builder: (BuildContext context, _) {
+          final int likedMs =
+              library.liked.fold(0, (int sum, Track t) => sum + t.durationMs);
+          final Set<int> trackIds = library.playlists
+              .expand((UserPlaylist p) => p.tracks)
+              .map((Track t) => t.id)
+              .toSet();
+          return ListView(
+            children: <Widget>[
+              const IdSectionHeader(id, 'مكتبتي على الجهاز'),
+              _metric(id, 'أغاني معجبة', Kit.count(library.liked.length)),
+              _metric(id, 'قوائمك', Kit.count(library.playlists.length)),
+              _metric(id, 'أغاني مختلفة في قوائمك', Kit.count(trackIds.length)),
+              _metric(id, 'إجمالي مدة الأغاني المعجبة', Kit.duration(likedMs)),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _metric(Identity id, String label, String value) => ListTile(
+        title: Text(label, style: id.body(14)),
+        trailing: Text(value, style: id.body(14, color: id.accentAlt)),
+      );
 }

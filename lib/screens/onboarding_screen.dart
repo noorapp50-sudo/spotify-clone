@@ -52,7 +52,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const SizedBox(height: 26),
                   Text('اسمك إيه؟', style: id.display(30)),
                   const SizedBox(height: 8),
-                  Text(Ar.noAccountLong, style: id.body(12.5, color: id.muted)),
+                  Text('مفيش حساب. البحث وتشغيل الأغاني من الكتالوج محتاجين إنترنت.', style: id.body(12.5, color: id.muted)),
                   const SizedBox(height: 22),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),

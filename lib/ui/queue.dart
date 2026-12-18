@@ -43,14 +43,16 @@ class LiveQueueScreen extends StatelessWidget {
                 ),
                 Expanded(
                   child: queue.isEmpty
-                      ? IdEmptyState(id, title: Ar.emptyTitle, hint: Ar.askInArabic)
+                      ? IdEmptyState(id,
+                          title: Ar.emptyTitle, hint: Ar.askInArabic)
                       : ListView(
                           padding: const EdgeInsets.only(top: 8, bottom: 16),
                           children: <Widget>[
                             for (int i = 0; i < queue.length; i++)
                               GestureDetector(
                                 onTap: () => player.jumpTo(i),
-                                onLongPress: () => showCassetteTrackSheet(context, queue[i]),
+                                onLongPress: () =>
+                                    showCassetteTrackSheet(context, queue[i]),
                                 child: IdTrackRow(
                                   id,
                                   index: Kit.index(i),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'identity.dart';
-import 'main.dart' show G, Glyph, Grain;
+import 'glyphs.dart';
 import 'strings.dart';
 
 /// One set of components, three skins. Everything here reads an [Identity];
@@ -15,6 +15,13 @@ import 'strings.dart';
 /// artwork arrives as a URL; the identity's demo art is an asset.
 Widget idCover(String path,
     {required double width, required double height, double radius = 12, BoxFit fit = BoxFit.cover}) {
+  if (path.isEmpty) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(radius),
+      child: Container(width: width, height: height, color: kCassette.surfaceAlt,
+        child: Icon(Icons.music_note, color: kCassette.muted)),
+    );
+  }
   final Widget image = path.startsWith('http')
       ? Image.network(
           path,
@@ -24,7 +31,7 @@ Widget idCover(String path,
           errorBuilder: (BuildContext c, Object e, StackTrace? s) =>
               Container(width: width, height: height, color: kCassette.surfaceAlt),
         )
-      : Image.asset(path, width: width, height: height, fit: fit);
+      : Image.asset(path, package: 'cassette_ui', width: width, height: height, fit: fit);
   return ClipRRect(borderRadius: BorderRadius.circular(radius), child: image);
 }
 
@@ -428,28 +435,6 @@ class IdMiniPlayer extends StatelessWidget {
   }
 }
 
-class _MiniWave extends CustomPainter {
-  _MiniWave(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const List<double> bars = <double>[0.4, 0.8, 0.5, 1.0, 0.6, 0.3, 0.9, 0.55, 0.7, 0.35, 0.65];
-    final double step = size.width / bars.length;
-    for (int i = 0; i < bars.length; i++) {
-      final double h = bars[i] * size.height;
-      canvas.drawRRect(
-          RRect.fromRectAndRadius(
-              Rect.fromLTWH(step * i, size.height / 2 - h / 2, step * 0.5, h),
-              const Radius.circular(1)),
-          Paint()..color = color.withOpacity(0.75));
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _MiniWave old) => old.color != color;
-}
-
 class IdStatBars extends StatelessWidget {
   const IdStatBars(this.id, {super.key, required this.values, required this.labels, this.title});
   final Identity id;
@@ -519,7 +504,6 @@ class IdNavBar extends StatelessWidget {
     <Object>[Ar.home, G.grid],
     <Object>[Ar.search, G.search],
     <Object>[Ar.library, G.library],
-    <Object>[Ar.navTogether, G.radio],
   ];
 
   @override
@@ -607,121 +591,6 @@ class IdEmptyState extends StatelessWidget {
 }
 
 /// The sheet that proves the system: the same widgets, drawn by three identities.
-class ComponentSheet extends StatelessWidget {
-  const ComponentSheet(this.id, {super.key});
-  final Identity id;
-
-  @override
-  Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Material(
-        color: id.bg,
-        child: Stack(
-          children: <Widget>[
-            if (id.grain) const Positioned.fill(child: Grain(color: Color(0x12F2E7CF), step: 5)),
-            Column(
-              children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-                  child: Row(
-                    children: <Widget>[
-                      Text(id.name, style: id.display(26)),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text('نظام المكوّنات · نفس الويدجت بثلاث هويات',
-                            style: id.body(9, color: id.muted)),
-                      ),
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: ClipRect(
-                    child: SingleChildScrollView(
-                      physics: const NeverScrollableScrollPhysics(),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          IdSectionHeader(id, 'أزرار', number: '٠١', trailing: '٣ أنواع'),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: Row(children: <Widget>[
-                              IdButton(id, Ar.play, icon: G.play),
-                              const SizedBox(width: 8),
-                              IdButton(id, Ar.fromChorus, icon: G.next, primary: false),
-                              const SizedBox(width: 8),
-                              IdButton(id, Ar.download, icon: G.download, primary: false),
-                            ]),
-                          ),
-                          IdSectionHeader(id, 'شرائح', number: '٠٢'),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: Row(children: <Widget>[
-                              IdChip(id, Ar.oneVersion, icon: G.spark),
-                              const SizedBox(width: 6),
-                              IdChip(id, '2.6 ${Ar.megabyte}', filled: true),
-                              const SizedBox(width: 6),
-                              IdChip(id, Ar.liveNow, icon: G.radio),
-                            ]),
-                          ),
-                          IdSectionHeader(id, Ar.picks, number: '٠٣', trailing: Ar.syncedLyrics),
-                          IdTrackRow(id,
-                              index: '01',
-                              title: 'عيال جديدة لانج',
-                              artist: 'حمو المرشدي',
-                              duration: '3:17',
-                              mb: '3.9',
-                              cover: 'assets/covers/hamo2.jpg',
-                              active: true),
-                          IdTrackRow(id,
-                              index: '02',
-                              title: 'تملي معاك',
-                              artist: 'عمرو دياب',
-                              duration: '4:29',
-                              mb: '5.4',
-                              oneVersion: true,
-                              cover: 'assets/covers/amrdiab.jpg'),
-                          const SizedBox(height: 6),
-                          IdDataMeter(id,
-                              used: '48',
-                              total: '200',
-                              percent: 0.24,
-                              caption: Ar.dataSaved,
-                              action: Ar.dataDetails),
-                          const SizedBox(height: 10),
-                          IdSearchField(id, hint: Ar.askInArabic),
-                          const SizedBox(height: 10),
-                          IdStatBars(id,
-                              title: Ar.stats,
-                              values: const <double>[0.4, 0.75, 0.25, 0.9, 0.55, 0.35, 0.7],
-                              labels: const <String>['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج']),
-                          const SizedBox(height: 10),
-                          IdEmptyState(id, title: Ar.emptyTitle, hint: Ar.emptyHint),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                IdMiniPlayer(id,
-                    title: 'الولا حمو جه',
-                    artist: 'حمو المرشدي · 1:12 / 3:43',
-                    cover: 'assets/covers/hamo3.jpg'),
-                IdNavBar(id),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Artwork for a playlist the app makes itself.
-///
-/// Playlists the catalogue does not ship with artwork get a cover built from
-/// the identity instead of a stock photograph: nothing foreign printed on it,
-/// and it still looks like a tape sleeve. The pattern is picked from the name,
-/// so the same playlist always gets the same cover.
 class IdPlaylistCover extends StatelessWidget {
   const IdPlaylistCover(this.id,
       {super.key, required this.name, this.size = 58, this.radius, this.fillWidth = false});

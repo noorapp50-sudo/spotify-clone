@@ -5,6 +5,7 @@ import 'app_scope.dart';
 import 'audio/player_controller.dart';
 import 'audio/player_handler.dart';
 import 'data/library_store.dart';
+import 'data/offline_library.dart';
 import 'data/soundcloud_api.dart';
 import 'screens/splash_screen.dart';
 import 'theme.dart';
@@ -16,8 +17,18 @@ Future<void> main() async {
   final LibraryStore library = LibraryStore();
   await library.load();
 
+  final OfflineLibrary? offline =
+      const bool.fromEnvironment('CASSETTE_LOCAL_AUDIO')
+          ? OfflineLibrary()
+          : null;
+  try {
+    await offline?.load();
+  } on Exception catch (_) {
+    // An inaccessible local library must not stop the app from opening.
+  }
+
   final AppAudioHandler handler = await AudioService.init<AppAudioHandler>(
-    builder: () => AppAudioHandler(api: api),
+    builder: () => AppAudioHandler(api: api, localPath: offline?.fileFor),
     config: const AudioServiceConfig(
       androidNotificationChannelId: 'com.seif.spotifyclone.channel',
       androidNotificationChannelName: 'Playback',
@@ -30,7 +41,8 @@ Future<void> main() async {
   handler.autoplayNotifier.value = library.autoplay;
   library.addListener(() => handler.autoplayNotifier.value = library.autoplay);
 
-  runApp(SpotifyCloneApp(api: api, library: library, player: player));
+  runApp(SpotifyCloneApp(
+      api: api, library: library, player: player, offline: offline));
 }
 
 class SpotifyCloneApp extends StatelessWidget {
@@ -39,11 +51,13 @@ class SpotifyCloneApp extends StatelessWidget {
     required this.api,
     required this.library,
     required this.player,
+    this.offline,
   });
 
   final SoundCloudApi api;
   final LibraryStore library;
   final PlayerController player;
+  final OfflineLibrary? offline;
 
   @override
   Widget build(BuildContext context) {
@@ -51,8 +65,9 @@ class SpotifyCloneApp extends StatelessWidget {
       api: api,
       library: library,
       player: player,
+      offline: offline,
       child: MaterialApp(
-        title: 'Spotify',
+        title: 'كاسيت',
         debugShowCheckedModeBanner: false,
         theme: buildAppTheme(),
         // The catalogue and the person using it are Arabic-first, so the whole

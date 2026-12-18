@@ -35,7 +35,12 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
 
   void _onChanged(String value) {
     _debounce?.cancel();
-    setState(() => _query = value.trim());
+    setState(() {
+      _query = value.trim();
+      _results = null;
+      _loading = _query.isNotEmpty;
+      _error = null;
+    });
     if (value.trim().isEmpty) {
       setState(() {
         _results = null;
@@ -44,7 +49,8 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
       });
       return;
     }
-    _debounce = Timer(const Duration(milliseconds: 450), () => _run(value.trim()));
+    _debounce =
+        Timer(const Duration(milliseconds: 450), () => _run(value.trim()));
   }
 
   Future<void> _run(String query) async {
@@ -53,17 +59,19 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
       _error = null;
     });
     try {
-      final SearchResults results = await AppScope.of(context).api.search(query);
+      final SearchResults results =
+          await AppScope.of(context).api.search(query);
       if (!mounted || _query != query) return;
       setState(() {
         _results = results;
         _loading = false;
       });
     } catch (error) {
-      if (!mounted) return;
+      if (!mounted || _query != query) return;
       setState(() {
         _loading = false;
-        _error = error is ApiException ? error.message : 'مش قادر أدوّر دلوقتي.';
+        _error =
+            error is ApiException ? error.message : 'مش قادر أدوّر دلوقتي.';
       });
     }
   }
@@ -79,7 +87,8 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
       child: Stack(
         children: <Widget>[
           if (id.grain)
-            const Positioned.fill(child: Grain(color: Color(0x12F2E7CF), step: 5)),
+            const Positioned.fill(
+                child: Grain(color: Color(0x12F2E7CF), step: 5)),
           Column(
             children: <Widget>[
               Padding(
@@ -125,7 +134,7 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
-                hintText: Ar.askInArabic,
+                hintText: 'دوّر على أغنية أو مطرب أو قائمة',
                 hintStyle: id.body(12, color: id.muted),
               ),
             ),
@@ -145,7 +154,8 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
 
   Widget _body(Identity id, AppScope scope, SearchResults? results) {
     if (_query.isEmpty) {
-      return IdEmptyState(id, title: Ar.emptyTitle, hint: Ar.askInArabic);
+      return IdEmptyState(id,
+          title: Ar.emptyTitle, hint: 'دوّر على أغنية أو مطرب أو قائمة');
     }
     if (_loading) return const Center(child: CircularProgressIndicator());
     if (_error != null) {
@@ -157,7 +167,8 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
       );
     }
     if (results == null || results.isEmpty) {
-      return IdEmptyState(id, title: Ar.emptyTitle, hint: 'مفيش حاجة بالاسم ده. جرّب اسم تاني.');
+      return IdEmptyState(id,
+          title: Ar.emptyTitle, hint: 'مفيش حاجة بالاسم ده. جرّب اسم تاني.');
     }
 
     final int currentId = scope.player.current?.id ?? 0;
@@ -165,12 +176,15 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
       padding: const EdgeInsets.only(bottom: 16),
       children: <Widget>[
         if (results.tracks.isNotEmpty) ...<Widget>[
-          IdSectionHeader(id, 'أغاني', number: '٠١',
+          IdSectionHeader(id, 'أغاني',
+              number: '٠١',
               trailing: '${Kit.count(results.tracks.length)} نتيجة'),
           for (int i = 0; i < results.tracks.length; i++)
             GestureDetector(
-              onTap: () => scope.player.playQueue(results.tracks, i, context: _query),
-              onLongPress: () => showCassetteTrackSheet(context, results.tracks[i]),
+              onTap: () =>
+                  scope.player.playQueue(results.tracks, i, context: _query),
+              onLongPress: () =>
+                  showCassetteTrackSheet(context, results.tracks[i]),
               child: IdTrackRow(
                 id,
                 index: Kit.index(i),
@@ -188,12 +202,15 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
           for (final Artist a in results.artists)
             ListTile(
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => LiveArtistScreen(artist: a)),
+                MaterialPageRoute<void>(
+                    builder: (_) => LiveArtistScreen(artist: a)),
               ),
-              leading: idCover(a.avatarUrl ?? '', width: 40, height: 40, radius: 20),
+              leading:
+                  idCover(a.avatarUrl ?? '', width: 40, height: 40, radius: 20),
               title: Text(a.name, style: id.body(13, weight: FontWeight.w700)),
               subtitle: a.followers > 0
-                  ? Text('${Kit.count(a.followers)} متابع', style: id.body(10, color: id.muted))
+                  ? Text('${Kit.count(a.followers)} متابع',
+                      style: id.body(10, color: id.muted))
                   : null,
             ),
         ],
@@ -202,9 +219,11 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
           for (final Playlist p in results.playlists)
             ListTile(
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => LivePlaylistScreen(playlist: p)),
+                MaterialPageRoute<void>(
+                    builder: (_) => LivePlaylistScreen(playlist: p)),
               ),
-              leading: idCover(p.artworkUrl ?? '', width: 40, height: 40, radius: id.radiusSmall),
+              leading: idCover(p.artworkUrl ?? '',
+                  width: 40, height: 40, radius: id.radiusSmall),
               title: Text(p.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -232,16 +251,21 @@ class _LiveArtistScreenState extends State<LiveArtistScreen> {
   bool _loading = true;
   String? _error;
 
+  bool _started = false;
+
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
     _load();
   }
 
   Future<void> _load() async {
     try {
-      final List<Track> tracks =
-          await AppScope.of(context).api.artistTracks(widget.artist.id, limit: 40);
+      final List<Track> tracks = await AppScope.of(context)
+          .api
+          .artistTracks(widget.artist.id, limit: 40);
       if (!mounted) return;
       setState(() {
         _tracks = tracks;
@@ -251,7 +275,9 @@ class _LiveArtistScreenState extends State<LiveArtistScreen> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = error is ApiException ? error.message : 'مش قادر أجيب أغاني المطرب.';
+        _error = error is ApiException
+            ? error.message
+            : 'مش قادر أجيب أغاني المطرب.';
       });
     }
   }
@@ -275,7 +301,9 @@ class _LiveArtistScreenState extends State<LiveArtistScreen> {
                   ),
                   Expanded(
                     child: Text(widget.artist.name,
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: id.display(17)),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: id.display(17)),
                   ),
                 ],
               ),
@@ -290,9 +318,10 @@ class _LiveArtistScreenState extends State<LiveArtistScreen> {
                           children: <Widget>[
                             for (int i = 0; i < _tracks.length; i++)
                               GestureDetector(
-                                onTap: () => scope.player
-                                    .playQueue(_tracks, i, context: widget.artist.name),
-                                onLongPress: () => showCassetteTrackSheet(context, _tracks[i]),
+                                onTap: () => scope.player.playQueue(_tracks, i,
+                                    context: widget.artist.name),
+                                onLongPress: () =>
+                                    showCassetteTrackSheet(context, _tracks[i]),
                                 child: IdTrackRow(
                                   id,
                                   index: Kit.index(i),
@@ -300,7 +329,8 @@ class _LiveArtistScreenState extends State<LiveArtistScreen> {
                                   artist: _tracks[i].artistName,
                                   duration: Kit.duration(_tracks[i].durationMs),
                                   mb: Kit.megabytes(_tracks[i].durationMs),
-                                  active: scope.player.current?.id == _tracks[i].id,
+                                  active:
+                                      scope.player.current?.id == _tracks[i].id,
                                   cover: _tracks[i].artworkMedium(),
                                 ),
                               ),

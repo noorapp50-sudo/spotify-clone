@@ -10,7 +10,6 @@ import '../ui/kit.dart';
 import '../widgets/sheets.dart';
 import '../ui/home.dart';
 import '../ui/library.dart';
-import '../ui/more.dart';
 import '../ui/player.dart';
 import '../ui/search.dart';
 
@@ -27,7 +26,6 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
   late int _index = widget.initialIndex;
   PlayerController? _player;
   LibraryStore? _library;
-  String? _lastError;
   int? _lastTrackId;
 
   @override
@@ -64,8 +62,7 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
       _library?.addRecent(track);
     }
     final String? error = player.error;
-    if (error != null && error != _lastError) {
-      _lastError = error;
+    if (error != null) {
       if (mounted) {
         showSnack(context, error);
         player.clearError();
@@ -106,7 +103,8 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
             _LiveMiniPlayer(
               player: scope.player,
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const LivePlayerScreen()),
+                MaterialPageRoute<void>(
+                    builder: (_) => const LivePlayerScreen()),
               ),
             ),
             _BottomNav(
@@ -136,18 +134,11 @@ class _BottomNav extends StatelessWidget {
           Positioned.fill(
             child: Row(
               children: <Widget>[
-                for (int i = 0; i < 4; i++)
+                for (int i = 0; i < 3; i++)
                   Expanded(
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                      onTap: () {
-                        if (i < 3) {
-                          onSelect(i);
-                        } else {
-                          Navigator.of(context).push(MaterialPageRoute<void>(
-                              builder: (_) => const LiveTogetherScreen()));
-                        }
-                      },
+                      onTap: () => onSelect(i),
                       child: const SizedBox.expand(),
                     ),
                   ),
@@ -183,7 +174,8 @@ class _LiveMiniPlayer extends StatelessWidget {
             title: track.title,
             artist: track.artistName,
             cover: track.artworkMedium() ?? '',
-            time: '${Kit.duration(done.round())} / ${Kit.duration(total.round())}',
+            time:
+                '${Kit.duration(done.round())} / ${Kit.duration(total.round())}',
             progress: total <= 0 ? 0 : (done / total).clamp(0.0, 1.0),
             isPlaying: player.isPlaying,
             onPlay: player.toggle,

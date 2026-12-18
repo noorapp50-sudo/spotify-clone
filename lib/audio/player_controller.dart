@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../audio/player_handler.dart';
@@ -38,11 +40,14 @@ class PlayerController extends ChangeNotifier {
 
   bool get hasTrack => handler.currentTrack != null;
 
-  Future<void> playQueue(List<Track> tracks, int index, {String context = ''}) =>
+  Future<void> playQueue(List<Track> tracks, int index,
+          {String context = ''}) =>
       handler.playQueue(tracks, index, context: context);
 
-  Future<void> playTrack(Track track, {List<Track>? queue, String context = ''}) {
-    final List<Track> list = queue == null ? <Track>[track] : List<Track>.from(queue);
+  Future<void> playTrack(Track track,
+      {List<Track>? queue, String context = ''}) {
+    final List<Track> list =
+        queue == null ? <Track>[track] : List<Track>.from(queue);
     int index = list.indexWhere((Track t) => t.id == track.id);
     if (index < 0) {
       list.insert(0, track);
@@ -68,6 +73,22 @@ class PlayerController extends ChangeNotifier {
   Future<void> cycleRepeat() => handler.cycleRepeat();
   Future<void> addToQueue(Track track) => handler.addToQueue(track);
   Future<void> removeFromQueue(int index) => handler.removeFromQueueAt(index);
+
+  Timer? _sleepTimer;
+  DateTime? sleepDeadline;
+
+  void setSleepTimer(Duration? duration) {
+    _sleepTimer?.cancel();
+    sleepDeadline = duration == null ? null : DateTime.now().add(duration);
+    if (duration != null) {
+      _sleepTimer = Timer(duration, () {
+        sleepDeadline = null;
+        unawaited(handler.pause());
+        notifyListeners();
+      });
+    }
+    notifyListeners();
+  }
 
   void clearError() {
     handler.errorNotifier.value = null;
