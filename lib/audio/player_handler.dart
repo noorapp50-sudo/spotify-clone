@@ -2,31 +2,24 @@ import 'dart:async';
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
-import 'package:just_audio/just_audio.dart';
 
-import '../data/audio_sources.dart';
 import '../data/soundcloud_api.dart';
 import '../models.dart';
+import 'embed_player.dart';
 
 enum RepeatMode { off, all, one }
 
-/// Playback engine. Owns the queue and the just_audio player, and publishes
+/// Playback engine. Owns the queue and the hidden YouTube embed, and publishes
 /// what the system notification and the lock screen need.
 class AppAudioHandler extends BaseAudioHandler with SeekHandler {
-  AppAudioHandler({required this.api, AudioResolver? resolver})
-      : resolver = resolver ?? AudioResolver() {
-    player.playbackEventStream.map(_transformEvent).pipe(playbackState);
-    player.processingStateStream.listen((ProcessingState state) {
-      if (state == ProcessingState.completed) {
-        _onCompleted();
-      }
-    });
+  AppAudioHandler({required this.api}) {
+    embed.onEnded = _onCompleted;
+    embed.changes.listen((_) => _publish());
   }
 
   final SoundCloudApi api;
-  final AudioResolver resolver;
   int? _loadedId;
-  final AudioPlayer player = AudioPlayer();
+  final EmbedPlayer embed = EmbedPlayer();
 
   final ValueNotifier<Track?> trackNotifier = ValueNotifier<Track?>(null);
   final ValueNotifier<List<Track>> queueNotifier =
@@ -53,28 +46,22 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
   bool get resolving => _resolving;
   bool get hasLoadedTrack => _loadedId != null && _loadedId == currentTrack?.id;
 
-  PlaybackState _transformEvent(PlaybackEvent event) {
-    return PlaybackState(
+  void _publish() {
+    playbackState.add(PlaybackState(
       controls: <MediaControl>[
         MediaControl.skipToPrevious,
-        player.playing ? MediaControl.pause : MediaControl.play,
+        embed.playing.value ? MediaControl.pause : MediaControl.play,
         MediaControl.skipToNext,
       ],
       systemActions: const <MediaAction>{MediaAction.seek},
       androidCompactActionIndices: const <int>[0, 1, 2],
-      processingState: const <ProcessingState, AudioProcessingState>{
-        ProcessingState.idle: AudioProcessingState.idle,
-        ProcessingState.loading: AudioProcessingState.loading,
-        ProcessingState.buffering: AudioProcessingState.buffering,
-        ProcessingState.ready: AudioProcessingState.ready,
-        ProcessingState.completed: AudioProcessingState.completed,
-      }[player.processingState]!,
-      playing: player.playing,
-      updatePosition: player.position,
-      bufferedPosition: player.bufferedPosition,
-      speed: player.speed,
+      processingState: AudioProcessingState.ready,
+      playing: embed.playing.value,
+      updatePosition: embed.position.value,
+      bufferedPosition: embed.position.value,
+      speed: 1.0,
       queueIndex: _index < 0 ? 0 : _index,
-    );
+    ));
   }
 
   Future<void> playQueue(List<Track> tracks, int startIndex,
@@ -86,7 +73,6 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
     _rebuildShuffle();
     final int index = startIndex.clamp(0, _queue.length - 1);
     await _load(index);
-    unawaited(_markPreviews());
   }
 
   Future<void> _load(int index) async {
@@ -108,61 +94,23 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
     _resolving = true;
     errorNotifier.value = null;
     try {
-      await player.stop();
-      if (token != _loadToken) return;
-      final ResolvedAudio audio = await resolver.resolve(track);
-      if (token != _loadToken) return;
-      // Say plainly when what plays is a short preview, not the whole song.
-      if (track.previewOnly != !audio.fullLength) {
-        track.previewOnly = !audio.fullLength;
-        trackNotifier.value = track;
+      final String? videoId = track.videoId;
+      if (videoId == null || videoId.isEmpty) {
+        throw ApiException('الأغنية دي مش مربوطة بفيديو على يوتيوب.');
       }
-      if (audio.isHls) {
-        await player.setAudioSource(HlsAudioSource(Uri.parse(audio.url)));
-      } else {
-        await player.setUrl(audio.url);
-      }
+      await embed.load(videoId);
       if (token != _loadToken) return;
       _loadedId = track.id;
       _resolving = false;
-      await player.play();
+      await embed.play();
+      _publish();
     } catch (error) {
       if (token != _loadToken) return;
       _resolving = false;
       errorNotifier.value = error is ApiException
           ? error.message
-          : 'مش قادر أشغّل الصوت ده دلوقتي.';
-      // A dead stream should not leave the transport stuck mid-track.
-      if (player.processingState != ProcessingState.idle) {
-        await player.pause();
-      }
-    }
-  }
-
-  /// Marks the rest of the queue once it is known which tracks only have a
-  /// short preview, so the list can say so before they are tapped.
-  bool _marking = false;
-  Future<void> _markPreviews() async {
-    if (_marking) return;
-    _marking = true;
-    try {
-      int checked = 0;
-      for (final Track track in List<Track>.from(_queue)) {
-        if (checked >= 8) break;
-        if (track.previewOnly || track.id == _loadedId) continue;
-        checked++;
-        try {
-          final ResolvedAudio audio = await resolver.resolve(track);
-          if (!audio.fullLength && !track.previewOnly) {
-            track.previewOnly = true;
-            queueNotifier.value = List<Track>.from(_queue);
-          }
-        } catch (_) {
-          continue;
-        }
-      }
-    } finally {
-      _marking = false;
+          : 'مش قادر أشغّل الأغنية دي دلوقتي.';
+      await embed.pause();
     }
   }
 
@@ -174,8 +122,8 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
 
   Future<void> _onCompleted() async {
     if (repeatNotifier.value == RepeatMode.one) {
-      await player.seek(Duration.zero);
-      await player.play();
+      await embed.seek(Duration.zero);
+      await embed.play();
       return;
     }
     final bool atEnd = shuffleNotifier.value
@@ -222,15 +170,12 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
   @override
   Future<void> play() async {
     if (_queue.isEmpty || _resolving) return;
-    if (_loadedId != currentTrack?.id ||
-        player.processingState == ProcessingState.idle) {
+    if (_loadedId != currentTrack?.id) {
       await _load(_index);
       return;
     }
-    if (player.processingState == ProcessingState.completed) {
-      await player.seek(Duration.zero);
-    }
-    await player.play();
+    await embed.play();
+    _publish();
   }
 
   @override
@@ -239,18 +184,18 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
       _loadToken++;
       _resolving = false;
     }
-    return player.pause();
+    return embed.pause();
   }
 
   @override
-  Future<void> seek(Duration position) => player.seek(position);
+  Future<void> seek(Duration position) => embed.seek(position);
 
   @override
   Future<void> stop() async {
     _loadToken++;
     _resolving = false;
     _loadedId = null;
-    await player.stop();
+    await embed.stop();
     await super.stop();
   }
 
@@ -269,8 +214,8 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
         await _load(_shuffleOrder.first);
         return;
       }
-      await player.pause();
-      await player.seek(Duration.zero);
+      await embed.pause();
+      await embed.seek(Duration.zero);
       return;
     }
     if (_index + 1 < _queue.length) {
@@ -281,15 +226,15 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
       await _load(0);
       return;
     }
-    await player.pause();
-    await player.seek(Duration.zero);
+    await embed.pause();
+    await embed.seek(Duration.zero);
   }
 
   @override
   Future<void> skipToPrevious() async {
     if (_queue.isEmpty) return;
-    if (player.position > const Duration(seconds: 3)) {
-      await player.seek(Duration.zero);
+    if (embed.position.value > const Duration(seconds: 3)) {
+      await embed.seek(Duration.zero);
       return;
     }
     if (shuffleNotifier.value) {
@@ -298,14 +243,14 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
         await _load(_shuffleOrder[_shufflePos]);
         return;
       }
-      await player.seek(Duration.zero);
+      await embed.seek(Duration.zero);
       return;
     }
     if (_index > 0) {
       await _load(_index - 1);
       return;
     }
-    await player.seek(Duration.zero);
+    await embed.seek(Duration.zero);
   }
 
   Future<void> jumpTo(int index) async {
@@ -350,7 +295,7 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
       _queue.removeAt(index);
       queueNotifier.value = List<Track>.from(_queue);
       if (_queue.isEmpty) {
-        await player.stop();
+        await embed.stop();
         _index = -1;
         trackNotifier.value = null;
         return;

@@ -9,6 +9,7 @@ import 'data/soundcloud_api.dart';
 import 'data/soundcloud_catalogue.dart';
 import 'screens/splash_screen.dart';
 import 'theme.dart';
+import 'ui/embed_host.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -64,9 +65,20 @@ class SpotifyCloneApp extends StatelessWidget {
         // The catalogue and the person using it are Arabic-first, so the whole
         // layout runs right to left: rows mirror, the overflow menu sits on the
         // leading edge, and the transport reads right to left.
+        // The hidden player rides above every screen so the sound survives
+        // navigation.
         builder: (BuildContext context, Widget? child) => Directionality(
           textDirection: TextDirection.rtl,
-          child: child ?? const SizedBox.shrink(),
+          child: Stack(
+            children: <Widget>[
+              if (child != null) child,
+              Positioned(
+                left: 0,
+                top: 0,
+                child: EmbedHost(player: handler.embed),
+              ),
+            ],
+          ),
         ),
         home: const SplashScreen(),
       ),

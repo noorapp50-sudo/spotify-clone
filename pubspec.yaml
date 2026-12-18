@@ -12,6 +12,7 @@ dependencies:
   cassette_ui:
     path: packages/cassette_ui
   cupertino_icons: ^1.0.8
+  flutter_inappwebview: ^6.0.0
   just_audio: ^0.9.40
   audio_service: ^0.18.15
   cached_network_image: ^3.4.1

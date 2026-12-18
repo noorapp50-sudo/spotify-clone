@@ -14,7 +14,7 @@ class PlayerController extends ChangeNotifier {
     handler.repeatNotifier.addListener(_bump);
     handler.errorNotifier.addListener(_bump);
     handler.contextNotifier.addListener(_bump);
-    handler.player.playerStateStream.listen((_) => _bump());
+    handler.embed.changes.listen((_) => _bump());
   }
 
   final AppAudioHandler handler;
@@ -23,18 +23,19 @@ class PlayerController extends ChangeNotifier {
 
   Track? get current => handler.currentTrack;
   int get currentIndex => handler.currentIndex;
-  bool get isPlaying => handler.hasLoadedTrack && handler.player.playing;
+  bool get isPlaying => handler.hasLoadedTrack && handler.embed.playing.value;
   bool get shuffle => handler.shuffleNotifier.value;
   RepeatMode get repeat => handler.repeatNotifier.value;
   List<Track> get queue => handler.queueTracks;
   String get context => handler.contextNotifier.value;
   String? get error => handler.errorNotifier.value;
-  Stream<Duration> get positionStream => handler.player.positionStream;
-  Duration get position => handler.player.position;
+  Stream<Duration> get positionStream =>
+      handler.embed.changes.map((_) => handler.embed.position.value);
+  Duration get position => handler.embed.position.value;
 
   Duration get duration {
-    final Duration? d = handler.player.duration;
-    if (d != null && d.inMilliseconds > 0) return d;
+    final Duration d = handler.embed.duration.value;
+    if (d.inMilliseconds > 0) return d;
     return handler.currentTrack?.duration ?? Duration.zero;
   }
 
