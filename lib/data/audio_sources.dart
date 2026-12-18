@@ -1,12 +1,17 @@
 // ignore_for_file: avoid_print
 // Audio resolution, in order of what actually plays:
 //   1. SoundCloud  - the public api-v2 with the web client_id, no account.
-//                    Only the streams SoundCloud serves in the clear are used;
+//                    Only streams SoundCloud serves in the clear are used;
 //                    DRM (SAMPLE-AES / FairPlay) tracks are skipped.
 //   2. Deezer      - the official 30 second preview, no auth.
 //   3. iTunes      - Apple's public 30 second preview, no auth.
-//   4. YouTube     - last, because it now answers playback from an app with a
-//                    bot check, which is what the first build ran into.
+//   4. YouTube     - last, because it answers playback from an app with a bot
+//                    check, which is what the first build ran into.
+//
+// Matching is tolerant on purpose: the catalogue transliterates Arabic titles
+// its own way ("We Akhryan" against Deezer's "We Akhyran", "اسمعنا" against
+// "اشمعنا"), so titles are compared fuzzily and a candidate is only accepted
+// when the artist or the running time backs the title up.
 //
 // Nothing here talks to a server of ours: every request leaves the phone and
 // the stream URL goes straight into the player.
@@ -35,6 +40,26 @@ class ResolvedAudio {
   String toString() => 'source=$source full=$fullLength hls=$isHls';
 }
 
+class _Candidate {
+  _Candidate({
+    required this.score,
+    required this.source,
+    required this.title,
+    required this.artist,
+    required this.durationMs,
+    this.url,
+    this.isHls = false,
+  });
+
+  final double score;
+  final String source;
+  final String title;
+  final String artist;
+  final int durationMs;
+  final String? url;
+  final bool isHls;
+}
+
 class _CachedResolution {
   _CachedResolution(this.audio, this.at);
   final ResolvedAudio audio;
@@ -54,6 +79,9 @@ class AudioResolver {
 
   String? _scClientId;
 
+  /// A candidate needs this much backing before its audio is used.
+  static const double _acceptScore = 2.6;
+
   static const Map<String, String> _ua = <String, String>{
     'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) '
         'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
@@ -63,8 +91,7 @@ class AudioResolver {
   /// Resolves a playable stream for [track], trying each source in turn.
   Future<ResolvedAudio> resolve(Track track) async {
     final _CachedResolution? cached = _cache[track.id];
-    if (cached != null &&
-        DateTime.now().difference(cached.at) < _ttl) {
+    if (cached != null && DateTime.now().difference(cached.at) < _ttl) {
       return cached.audio;
     }
 
@@ -79,8 +106,8 @@ class AudioResolver {
       try {
         final ResolvedAudio? audio = await source();
         if (audio != null) {
-          print('[audio] resolved track=${track.id} ${audio.source} '
-              'full=${audio.fullLength} hls=${audio.isHls}');
+          print('[audio] "${track.title}" / "${track.artistName}" -> '
+              '${audio.source} full=${audio.fullLength} hls=${audio.isHls}');
           _cache[track.id] = _CachedResolution(audio, DateTime.now());
           return audio;
         }
@@ -91,7 +118,7 @@ class AudioResolver {
 
     // Last resort: the catalogue's own player endpoint.
     final String url = await _youtube.streamUrl(track.id);
-    print('[audio] resolved track=${track.id} youtube full=true hls=false');
+    print('[audio] "${track.title}" / "${track.artistName}" -> youtube');
     final ResolvedAudio audio = ResolvedAudio(
       url: url,
       source: 'youtube',
@@ -125,8 +152,8 @@ class AudioResolver {
         final http.Response js = await _client
             .get(Uri.parse(url), headers: _ua)
             .timeout(const Duration(seconds: 15));
-        final RegExpMatch? m = RegExp(r'client_id:"([A-Za-z0-9]{32})"')
-            .firstMatch(js.body);
+        final RegExpMatch? m =
+            RegExp(r'client_id:"([A-Za-z0-9]{32})"').firstMatch(js.body);
         if (m != null) {
           _scClientId = m.group(1);
           return _scClientId;
@@ -142,85 +169,94 @@ class AudioResolver {
     final String? cid = await _soundCloudClientId();
     if (cid == null) return null;
 
-    final Uri search = Uri.https(
-      'api-v2.soundcloud.com',
-      '/search/tracks',
-      <String, String>{
-        'q': '${track.title} ${track.artistName}',
-        'client_id': cid,
-        'limit': '12',
-        'app_locale': 'en',
-      },
-    );
-    final http.Response res = await _client
-        .get(search, headers: _ua)
-        .timeout(const Duration(seconds: 15));
-    if (res.statusCode != 200) return null;
+    final List<Map<String, dynamic>> hits = <Map<String, dynamic>>[];
+    for (final String query in _queries(track)) {
+      final Uri search = Uri.https(
+        'api-v2.soundcloud.com',
+        '/search/tracks',
+        <String, String>{
+          'q': query,
+          'client_id': cid,
+          'limit': '12',
+          'app_locale': 'en',
+        },
+      );
+      try {
+        final http.Response res = await _client
+            .get(search, headers: _ua)
+            .timeout(const Duration(seconds: 15));
+        if (res.statusCode != 200) continue;
+        final dynamic decoded = jsonDecode(res.body);
+        if (decoded is! Map) continue;
+        for (final dynamic raw
+            in (decoded['collection'] as List<dynamic>?) ?? <dynamic>[]) {
+          if (raw is Map) hits.add(Map<String, dynamic>.from(raw));
+        }
+      } catch (_) {
+        continue;
+      }
+    }
+    if (hits.isEmpty) {
+      print('[audio] soundcloud: no hits for "${track.title}"');
+      return null;
+    }
 
-    final dynamic decoded = jsonDecode(res.body);
-    if (decoded is! Map) return null;
-    final List<dynamic> hits =
-        (decoded['collection'] as List<dynamic>?) ?? <dynamic>[];
-
-    Map<String, dynamic>? best;
-    double bestScore = 0;
-    for (final dynamic raw in hits) {
-      if (raw is! Map) continue;
-      final Map<String, dynamic> hit = Map<String, dynamic>.from(raw);
-      final Map<String, dynamic> user =
-          hit['user'] is Map ? Map<String, dynamic>.from(hit['user'] as Map) : <String, dynamic>{};
+    final List<_Candidate> ranked = <_Candidate>[];
+    for (final Map<String, dynamic> hit in hits) {
+      final Map<String, dynamic> user = hit['user'] is Map
+          ? Map<String, dynamic>.from(hit['user'] as Map)
+          : <String, dynamic>{};
       final double score = _score(
         track,
         candTitle: (hit['title'] as String?) ?? '',
         candArtist: (user['username'] as String?) ?? '',
         candDurationMs: (hit['duration'] as num?)?.toInt() ?? 0,
+        snip: (hit['policy'] as String?) == 'SNIP',
       );
-      final String policy = (hit['policy'] as String?) ?? '';
-      final double adjusted = policy == 'SNIP' ? score - 0.6 : score;
-      if (adjusted > bestScore) {
-        bestScore = adjusted;
-        best = hit;
+      if (score < _acceptScore) continue;
+      final Map<dynamic, dynamic> media =
+          hit['media'] is Map ? hit['media'] as Map : <dynamic, dynamic>{};
+      Map<dynamic, dynamic>? progressive;
+      Map<dynamic, dynamic>? plainHls;
+      for (final dynamic raw
+          in (media['transcodings'] as List<dynamic>?) ?? <dynamic>[]) {
+        if (raw is! Map) continue;
+        final Map<dynamic, dynamic> format =
+            raw['format'] is Map ? raw['format'] as Map : <dynamic, dynamic>{};
+        final String protocol = (format['protocol'] as String?) ?? '';
+        if (protocol == 'progressive') {
+          progressive ??= raw;
+        } else if (protocol == 'hls') {
+          plainHls ??= raw;
+        }
       }
+      final Map<dynamic, dynamic>? pick = progressive ?? plainHls;
+      if (pick == null) continue; // DRM only: not ours to decrypt.
+      ranked.add(_Candidate(
+        score: score,
+        source: 'soundcloud',
+        title: (hit['title'] as String?) ?? '',
+        artist: (user['username'] as String?) ?? '',
+        durationMs: (hit['duration'] as num?)?.toInt() ?? 0,
+        url: (pick['url'] as String?) ?? '',
+        isHls: progressive == null,
+      ));
     }
-    if (best == null || bestScore < 2.5) {
-      print('[audio] soundcloud no match for ${track.id} '
-          '(${hits.length} hits, best=$bestScore)');
-      return null;
-    }
+    ranked.sort((_Candidate a, _Candidate b) => b.score.compareTo(a.score));
 
-    final Map<dynamic, dynamic> media =
-        best['media'] is Map ? best['media'] as Map : <dynamic, dynamic>{};
-    final List<dynamic> transcodings =
-        (media['transcodings'] as List<dynamic>?) ?? <dynamic>[];
-    Map<dynamic, dynamic>? progressive;
-    Map<dynamic, dynamic>? plainHls;
-    for (final dynamic raw in transcodings) {
-      if (raw is! Map) continue;
-      final Map<dynamic, dynamic> format =
-          raw['format'] is Map ? raw['format'] as Map : <dynamic, dynamic>{};
-      final String protocol = (format['protocol'] as String?) ?? '';
-      if (protocol == 'progressive') {
-        progressive ??= raw;
-      } else if (protocol == 'hls') {
-        plainHls ??= raw;
-      }
+    for (final _Candidate candidate in ranked) {
+      final String? stream = await _openTranscoding(
+          candidate.url ?? '', cid);
+      if (stream == null) continue;
+      return ResolvedAudio(
+        url: stream,
+        source: 'soundcloud',
+        fullLength: true,
+        isHls: candidate.isHls,
+      );
     }
-    final Map<dynamic, dynamic>? pick = progressive ?? plainHls;
-    if (pick == null) {
-      // Only encrypted (FairPlay / SAMPLE-AES) renditions: not ours to decrypt.
-      print('[audio] soundcloud match is DRM only for ${track.id}');
-      return null;
-    }
-
-    final String? streamUrl = await _openTranscoding(
-        (pick['url'] as String?) ?? '', cid);
-    if (streamUrl == null) return null;
-    return ResolvedAudio(
-      url: streamUrl,
-      source: 'soundcloud',
-      fullLength: true,
-      isHls: progressive == null,
-    );
+    print('[audio] soundcloud: nothing playable for "${track.title}"');
+    return null;
   }
 
   Future<String?> _openTranscoding(String url, String clientId) async {
@@ -230,58 +266,75 @@ class AudioResolver {
       ...base.queryParameters,
       'client_id': clientId,
     });
-    final http.Response res = await _client
-        .get(withKey, headers: _ua)
-        .timeout(const Duration(seconds: 15));
-    if (res.statusCode != 200) return null;
-    final dynamic decoded = jsonDecode(res.body);
-    if (decoded is! Map) return null;
-    final String? stream = decoded['url'] as String?;
-    if (stream == null || stream.isEmpty) return null;
-    return stream;
+    try {
+      final http.Response res = await _client
+          .get(withKey, headers: _ua)
+          .timeout(const Duration(seconds: 15));
+      if (res.statusCode != 200) return null;
+      final dynamic decoded = jsonDecode(res.body);
+      if (decoded is! Map) return null;
+      final String? stream = decoded['url'] as String?;
+      if (stream == null || stream.isEmpty) return null;
+      return stream;
+    } catch (_) {
+      return null;
+    }
   }
 
   // -------------------------------------------------------------------- Deezer
 
   Future<ResolvedAudio?> _fromDeezer(Track track) async {
-    final Uri search = Uri.https('api.deezer.com', '/search', <String, String>{
-      'q': 'track:"${track.title}" artist:"${track.artistName}"',
-      'limit': '8',
-    });
-    final http.Response res = await _client
-        .get(search, headers: _ua)
-        .timeout(const Duration(seconds: 15));
-    if (res.statusCode != 200) return null;
-    final dynamic decoded = jsonDecode(res.body);
-    if (decoded is! Map) return null;
-    final List<dynamic> hits = (decoded['data'] as List<dynamic>?) ?? <dynamic>[];
-
-    String? bestPreview;
-    double bestScore = 0;
-    for (final dynamic raw in hits) {
-      if (raw is! Map) continue;
-      final Map<String, dynamic> hit = Map<String, dynamic>.from(raw);
-      final Map<String, dynamic> artist =
-          hit['artist'] is Map ? Map<String, dynamic>.from(hit['artist'] as Map) : <String, dynamic>{};
-      final String preview = (hit['preview'] as String?) ?? '';
-      if (preview.isEmpty) continue;
-      final double score = _score(
-        track,
-        candTitle: (hit['title'] as String?) ?? '',
-        candArtist: (artist['name'] as String?) ?? '',
-        candDurationMs: ((hit['duration'] as num?)?.toInt() ?? 0) * 1000,
-      );
-      if (score > bestScore) {
-        bestScore = score;
-        bestPreview = preview;
+    _Candidate? best;
+    for (final String query in _queries(track)) {
+      final Uri search =
+          Uri.https('api.deezer.com', '/search', <String, String>{
+        'q': query,
+        'limit': '10',
+      });
+      try {
+        final http.Response res = await _client
+            .get(search, headers: _ua)
+            .timeout(const Duration(seconds: 15));
+        if (res.statusCode != 200) continue;
+        final dynamic decoded = jsonDecode(res.body);
+        if (decoded is! Map) continue;
+        for (final dynamic raw
+            in (decoded['data'] as List<dynamic>?) ?? <dynamic>[]) {
+          if (raw is! Map) continue;
+          final Map<String, dynamic> hit = Map<String, dynamic>.from(raw);
+          final String preview = (hit['preview'] as String?) ?? '';
+          if (preview.isEmpty) continue;
+          final Map<String, dynamic> artist = hit['artist'] is Map
+              ? Map<String, dynamic>.from(hit['artist'] as Map)
+              : <String, dynamic>{};
+          final double score = _score(
+            track,
+            candTitle: (hit['title'] as String?) ?? '',
+            candArtist: (artist['name'] as String?) ?? '',
+            candDurationMs: ((hit['duration'] as num?)?.toInt() ?? 0) * 1000,
+          );
+          if (best == null || score > best.score) {
+            best = _Candidate(
+              score: score,
+              source: 'deezer',
+              title: (hit['title'] as String?) ?? '',
+              artist: (artist['name'] as String?) ?? '',
+              durationMs: ((hit['duration'] as num?)?.toInt() ?? 0) * 1000,
+              url: preview,
+            );
+          }
+        }
+      } catch (_) {
+        continue;
       }
     }
-    if (bestPreview == null || bestScore < 2.5) {
-      print('[audio] deezer no match for ${track.id} best=$bestScore');
+    if (best == null || best.score < _acceptScore) {
+      print('[audio] deezer: no match for "${track.title}" '
+          '(best ${best?.score ?? 0})');
       return null;
     }
     return ResolvedAudio(
-      url: bestPreview,
+      url: best.url ?? '',
       source: 'deezer',
       fullLength: false,
     );
@@ -290,49 +343,75 @@ class AudioResolver {
   // -------------------------------------------------------------------- iTunes
 
   Future<ResolvedAudio?> _fromItunes(Track track) async {
-    final Uri search =
-        Uri.https('itunes.apple.com', '/search', <String, String>{
-      'term': '${track.artistName} ${track.title}',
-      'entity': 'song',
-      'media': 'music',
-      'limit': '10',
-    });
-    final http.Response res = await _client
-        .get(search, headers: _ua)
-        .timeout(const Duration(seconds: 15));
-    if (res.statusCode != 200) return null;
-    final dynamic decoded = jsonDecode(res.body);
-    if (decoded is! Map) return null;
-    final List<dynamic> hits =
-        (decoded['results'] as List<dynamic>?) ?? <dynamic>[];
-
-    String? bestPreview;
-    double bestScore = 0;
-    for (final dynamic raw in hits) {
-      if (raw is! Map) continue;
-      final Map<String, dynamic> hit = Map<String, dynamic>.from(raw);
-      final String preview = (hit['previewUrl'] as String?) ?? '';
-      if (preview.isEmpty) continue;
-      final double score = _score(
-        track,
-        candTitle: (hit['trackName'] as String?) ?? '',
-        candArtist: (hit['artistName'] as String?) ?? '',
-        candDurationMs: (hit['trackTimeMillis'] as num?)?.toInt() ?? 0,
-      );
-      if (score > bestScore) {
-        bestScore = score;
-        bestPreview = preview;
+    _Candidate? best;
+    for (final String query in _queries(track)) {
+      final Uri search =
+          Uri.https('itunes.apple.com', '/search', <String, String>{
+        'term': query,
+        'entity': 'song',
+        'media': 'music',
+        'limit': '10',
+      });
+      try {
+        final http.Response res = await _client
+            .get(search, headers: _ua)
+            .timeout(const Duration(seconds: 15));
+        if (res.statusCode != 200) continue;
+        final dynamic decoded = jsonDecode(res.body);
+        if (decoded is! Map) continue;
+        for (final dynamic raw
+            in (decoded['results'] as List<dynamic>?) ?? <dynamic>[]) {
+          if (raw is! Map) continue;
+          final Map<String, dynamic> hit = Map<String, dynamic>.from(raw);
+          final String preview = (hit['previewUrl'] as String?) ?? '';
+          if (preview.isEmpty) continue;
+          final double score = _score(
+            track,
+            candTitle: (hit['trackName'] as String?) ?? '',
+            candArtist: (hit['artistName'] as String?) ?? '',
+            candDurationMs: (hit['trackTimeMillis'] as num?)?.toInt() ?? 0,
+          );
+          if (best == null || score > best.score) {
+            best = _Candidate(
+              score: score,
+              source: 'itunes',
+              title: (hit['trackName'] as String?) ?? '',
+              artist: (hit['artistName'] as String?) ?? '',
+              durationMs: (hit['trackTimeMillis'] as num?)?.toInt() ?? 0,
+              url: preview,
+            );
+          }
+        }
+      } catch (_) {
+        continue;
       }
     }
-    if (bestPreview == null || bestScore < 2.5) {
-      print('[audio] itunes no match for ${track.id} best=$bestScore');
+    if (best == null || best.score < _acceptScore) {
+      print('[audio] itunes: no match for "${track.title}" '
+          '(best ${best?.score ?? 0})');
       return null;
     }
     return ResolvedAudio(
-      url: bestPreview,
+      url: best.url ?? '',
       source: 'itunes',
       fullLength: false,
     );
+  }
+
+  // ---------------------------------------------------------------- the search
+
+  /// Field-qualified first, then free text, then the title alone: catalogues
+  /// spell the same song differently and a strict query can return nothing.
+  List<String> _queries(Track track) {
+    final String title = track.title.trim();
+    final String artist = track.artistName.trim();
+    final List<String> queries = <String>[];
+    if (artist.isNotEmpty) {
+      queries.add('track:"$title" artist:"$artist"');
+      queries.add('$title $artist');
+    }
+    queries.add(title);
+    return queries;
   }
 
   // ------------------------------------------------------------------- scoring
@@ -361,42 +440,48 @@ class AudioResolver {
     required String candTitle,
     required String candArtist,
     required int candDurationMs,
+    bool snip = false,
   }) {
     final String wantTitle = _normalize(track.title);
     final String gotTitle = _normalize(candTitle);
     if (wantTitle.isEmpty || gotTitle.isEmpty) return 0;
 
-    double score = 0;
-    if (gotTitle == wantTitle) {
-      score += 2;
-    } else if (gotTitle.contains(wantTitle) || wantTitle.contains(gotTitle)) {
-      score += 1.2;
+    final double titleSim = _similarity(wantTitle, gotTitle);
+    double score;
+    if (titleSim >= 0.95) {
+      score = 2.0;
+    } else if (titleSim >= 0.75) {
+      score = 1.5;
+    } else if (titleSim >= 0.55) {
+      score = 1.0;
     } else {
-      final Set<String> a = wantTitle.split(' ').toSet();
-      final Set<String> b = gotTitle.split(' ').toSet();
-      final int shared = a.intersection(b).length;
-      final int total = a.union(b).length;
-      final double overlap = total == 0 ? 0 : shared / total;
-      if (overlap < 0.6) return 0;
-      score += 0.9;
+      return 0;
     }
 
     final String wantArtist = _normalize(track.artistName);
     final String gotArtist = _normalize(candArtist);
+    double artistSim = 0;
     if (wantArtist.isNotEmpty) {
-      if (gotArtist.contains(wantArtist) ||
-          wantArtist.contains(gotArtist) && gotArtist.isNotEmpty ||
-          gotTitle.contains(wantArtist)) {
-        score += 1;
+      artistSim = gotArtist.isEmpty ? 0 : _similarity(wantArtist, gotArtist);
+      if (artistSim >= 0.9) {
+        score += 1.2;
+      } else if (artistSim >= 0.7) {
+        score += 0.6;
+      } else if (gotTitle.contains(wantArtist)) {
+        score += 1.0;
       }
     }
 
+    bool durationClose = false;
     if (track.durationMs > 0 && candDurationMs > 0) {
       final int delta = (candDurationMs - track.durationMs).abs();
       if (delta <= 5000) {
-        score += 1;
-      } else if (delta <= 15000) {
-        score += 0.3;
+        score += 1.0;
+        durationClose = true;
+      } else if (delta <= 10000) {
+        score += 0.7;
+      } else if (delta <= 20000) {
+        score += 0.2;
       } else {
         score -= 1;
       }
@@ -407,7 +492,61 @@ class AudioResolver {
     for (final String word in _versionWords) {
       if (gotLower.contains(word) && !wantLower.contains(word)) score -= 2;
     }
+    if (snip) score -= 0.6;
+
+    // A title that only looks similar is not enough on its own: the artist or
+    // the running time has to agree before any audio is played.
+    if (artistSim < 0.7 && !durationClose) return 0;
     return score;
+  }
+
+  /// Token overlap with a typo allowance, backed by a whole-string ratio.
+  static double _similarity(String a, String b) {
+    if (a.isEmpty || b.isEmpty) return 0;
+    if (a == b) return 1;
+    final List<String> left = a.split(' ');
+    final List<String> right = b.split(' ');
+    int matched = 0;
+    for (final String word in left) {
+      for (final String other in right) {
+        if (word == other || _ratio(word, other) >= 0.78) {
+          matched++;
+          break;
+        }
+      }
+    }
+    final double tokenScore = matched / left.length;
+    final double wholeScore =
+        _ratio(a.replaceAll(' ', ''), b.replaceAll(' ', ''));
+    return tokenScore > wholeScore ? tokenScore : wholeScore;
+  }
+
+  static double _ratio(String a, String b) {
+    if (a.isEmpty && b.isEmpty) return 1;
+    if (a.isEmpty || b.isEmpty) return 0;
+    final int longest = a.length > b.length ? a.length : b.length;
+    return 1 - (_distance(a, b) / longest);
+  }
+
+  static int _distance(String a, String b) {
+    final List<int> previous = List<int>.generate(b.length + 1, (int i) => i);
+    final List<int> current = List<int>.filled(b.length + 1, 0);
+    for (int i = 1; i <= a.length; i++) {
+      current[0] = i;
+      for (int j = 1; j <= b.length; j++) {
+        final int cost = a.codeUnitAt(i - 1) == b.codeUnitAt(j - 1) ? 0 : 1;
+        final int deletion = previous[j] + 1;
+        final int insertion = current[j - 1] + 1;
+        final int substitution = previous[j - 1] + cost;
+        int best = deletion < insertion ? deletion : insertion;
+        if (substitution < best) best = substitution;
+        current[j] = best;
+      }
+      for (int j = 0; j <= b.length; j++) {
+        previous[j] = current[j];
+      }
+    }
+    return previous[b.length];
   }
 
   static String _normalize(String value) {
