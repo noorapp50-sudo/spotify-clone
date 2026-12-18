@@ -29,6 +29,20 @@ class EmbedHost extends StatelessWidget {
           onWebViewCreated: (InAppWebViewController controller) {
             player.attach(controller);
           },
+          onLoadStop: (InAppWebViewController controller, WebUri? url) {
+            // ignore: avoid_print
+            print('[embed] page loaded: $url');
+          },
+          onReceivedError: (InAppWebViewController controller,
+              WebResourceRequest request, WebResourceError error) {
+            // ignore: avoid_print
+            print('[embed] resource error: ${error.description} ${request.url}');
+          },
+          onConsoleMessage: (InAppWebViewController controller,
+              ConsoleMessage message) {
+            // ignore: avoid_print
+            print('[embed] console: ${message.message}');
+          },
         ),
       ),
     );

@@ -1,7 +1,8 @@
 // ignore_for_file: avoid_print
 // The playback engine: the official YouTube embed, running in a hidden web
-// view, driven over the IFrame API. Our screens are the only thing a person
-// sees; the sound and the position come from the player inside this page.
+// view, driven with the iframe's own postMessage commands. Our screens are the
+// only thing a person sees; the sound and the position come from the player
+// inside this page.
 //
 // The page is loaded with a real origin (baseUrl) on purpose: a top level
 // navigation straight to /embed is rejected by YouTube with player error 153.
@@ -28,8 +29,6 @@ class EmbedPlayer {
   InAppWebViewController? _web;
   String? _videoId;
   bool _wantPlaying = false;
-
-  bool get attached => _web != null;
 
   void attach(InAppWebViewController controller) {
     _web = controller;
@@ -68,7 +67,9 @@ class EmbedPlayer {
         encoding: 'utf-8',
         baseUrl: WebUri('https://cassette.app/'),
       );
+      print('[embed] loaded $videoId');
     } catch (error) {
+      print('[embed] load failed: $error');
       failure.value = 'مش قادر أشغّل الأغنية دي دلوقتي.';
     }
   }
@@ -105,8 +106,8 @@ class EmbedPlayer {
     if (web == null) return;
     try {
       await web.evaluateJavascript(source: code);
-    } catch (_) {
-      return;
+    } catch (error) {
+      print('[embed] js failed: $error');
     }
   }
 
@@ -170,36 +171,35 @@ class EmbedPlayer {
   set onEnded(void Function()? callback) => _ended = callback;
 
   String _page(String videoId) {
+    final String src = 'https://www.youtube.com/embed/$videoId'
+        '?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1'
+        '&origin=https%3A%2F%2Fcassette.app';
     return '''
 <!doctype html><html><head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;background:#000;height:100%;overflow:hidden}
-#p{width:1px;height:1px}</style>
+iframe{border:0;width:100%;height:100%}</style>
 </head><body>
-<div id="p"></div>
-<script src="https://www.youtube.com/iframe_api"></script>
+<iframe id="f" src="$src" allow="autoplay; encrypted-media" allowfullscreen></iframe>
 <script>
-var player = null;
+var f = document.getElementById('f');
 function send(o){ try { window.flutter_inappwebview.callHandler('yt', JSON.stringify(o)); } catch (e) {} }
-function onYouTubeIframeAPIReady() {
-  player = new YT.Player('p', {
-    height: '1', width: '1', videoId: '$videoId',
-    playerVars: {autoplay: 1, playsinline: 1, controls: 0, rel: 0, origin: 'https://cassette.app'},
-    events: {
-      onReady: function () { send({e: 'ready'}); },
-      onStateChange: function (ev) { send({e: 'state', v: ev.data}); },
-      onError: function (ev) { send({e: 'error', v: ev.data}); }
-    }
-  });
-}
-function cPlay(){ if (player && player.playVideo) player.playVideo(); }
-function cPause(){ if (player && player.pauseVideo) player.pauseVideo(); }
-function cStop(){ if (player && player.stopVideo) player.stopVideo(); }
-function cSeek(s){ if (player && player.seekTo) player.seekTo(s, true); }
-setInterval(function () {
-  if (!player || !player.getCurrentTime) return;
-  send({e: 'time', t: player.getCurrentTime(), d: player.getDuration()});
-}, 500);
+function post(o){ try { f.contentWindow.postMessage(JSON.stringify(o), '*'); } catch (e) {} }
+function cPlay(){ post({event:'command', func:'playVideo', args:[]}); }
+function cPause(){ post({event:'command', func:'pauseVideo', args:[]}); }
+function cStop(){ post({event:'command', func:'stopVideo', args:[]}); }
+function cSeek(s){ post({event:'command', func:'seekTo', args:[s, true]}); }
+window.addEventListener('message', function (e) {
+  var d;
+  try { d = JSON.parse(e.data); } catch (err) { return; }
+  if (d.event === 'onReady') { send({e:'ready'}); }
+  if (d.event === 'onStateChange') { send({e:'state', v: d.info}); }
+  if (d.event === 'infoDelivery' && d.info) {
+    if (d.info.currentTime !== undefined) { send({e:'time', t: d.info.currentTime, d: d.info.duration || 0}); }
+    if (d.info.playerState !== undefined) { send({e:'state', v: d.info.playerState}); }
+  }
+});
+setInterval(function () { post({event:'listening', id: 1}); }, 2000);
 </script>
 </body></html>
 ''';
