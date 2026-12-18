@@ -26,6 +26,44 @@ class AppSpacing {
   static const double xxl = 32;
 }
 
+class AppRadius {
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 24;
+  static const double pill = 999;
+}
+
+/// The one place a new identity sets its typeface. Null means the platform
+/// default, which is what the app uses today.
+class AppFonts {
+  static const String? family = null;
+}
+
+/// Named text styles, so a screen never writes a TextStyle of its own. A new
+/// identity changes the numbers here and every screen follows.
+class AppType {
+  static const TextStyle display =
+      TextStyle(fontSize: 28, fontWeight: FontWeight.w800, height: 1.15);
+  static const TextStyle title =
+      TextStyle(fontSize: 22, fontWeight: FontWeight.w700, height: 1.2);
+  static const TextStyle section =
+      TextStyle(fontSize: 18, fontWeight: FontWeight.w700, height: 1.25);
+  static const TextStyle body =
+      TextStyle(fontSize: 15, fontWeight: FontWeight.w500, height: 1.3);
+  static const TextStyle bodyStrong =
+      TextStyle(fontSize: 15, fontWeight: FontWeight.w700, height: 1.3);
+  static const TextStyle caption =
+      TextStyle(fontSize: 13, fontWeight: FontWeight.w400, height: 1.3);
+  static const TextStyle overline =
+      TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6);
+  static const TextStyle mono = TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+  );
+}
+
 ThemeData buildAppTheme() {
   final ThemeData base = ThemeData.dark(useMaterial3: false);
   return base.copyWith(
