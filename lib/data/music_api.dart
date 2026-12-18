@@ -1,6 +1,9 @@
+// The client ladder reports itself to logcat so a failed play can be told
+// apart from a broken app without a debugger attached.
+// ignore_for_file: avoid_print
+
 import 'dart:async';
 import 'dart:convert';
-import 'dart:developer' as developer;
 
 import 'package:http/http.dart' as http;
 
@@ -668,20 +671,14 @@ class MusicApi {
           streaming['formats'] is List;
       if (status['status'] == 'OK' && hasAudio) {
         _preferredClient = client;
-        developer.log('win rung=$client video=$videoId', name: 'ytmusic');
+        print('[ytmusic] win rung=$client video=$videoId');
         return data;
       }
       final String reason = (status['reason'] as String?) ?? '';
-      developer.log(
-        'rung=$client video=$videoId status=${status['status']} reason=$reason',
-        name: 'ytmusic',
-      );
+      print('[ytmusic] rung=$client video=$videoId status=${status['status']} reason=$reason');
       if (reason.isNotEmpty) lastReason = reason;
     }
-    developer.log(
-      'refused video=$videoId tried=${order.join(',')} last=${lastReason ?? 'none'}',
-      name: 'ytmusic',
-    );
+    print('[ytmusic] refused video=$videoId tried=${order.join(',')} last=${lastReason ?? 'none'}');
     if (lastReason != null && lastReason.toLowerCase().contains('not a bot')) {
       throw ApiException('YouTube refused this track on this network. Try mobile data or another Wi-Fi.');
     }
