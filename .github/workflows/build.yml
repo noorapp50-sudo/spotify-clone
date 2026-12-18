@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish this build as a release (only for the final version)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -51,6 +56,13 @@ jobs:
         id: commit
         run: echo "short=$(git rev-parse --short=7 HEAD)" >> "$GITHUB_OUTPUT"
 
+      - name: Keep the APK as a build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: spotify-clone-apk
+          path: out/spotify-clone.apk
+          if-no-files-found: error
+
       - name: Stage APK
         run: |
           mkdir -p out
@@ -59,10 +71,11 @@ jobs:
           sha256sum out/spotify-clone.apk
 
       - name: Publish release
+        if: github.event_name == 'workflow_dispatch' && inputs.publish
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}-${{ steps.commit.outputs.short }}
-          name: Spotify v1.0.${{ github.run_number }} (${{ steps.commit.outputs.short }})
+          name: كاسيت v1.0.${{ github.run_number }} (${{ steps.commit.outputs.short }})
           target_commitish: ${{ github.sha }}
           body: |
             Spotify-style music player for Android.
@@ -71,6 +84,6 @@ jobs:
             Install: download `spotify-clone.apk` below and open it on the phone
             (allow install from this source when Android asks).
 
-            Music catalogue and streams: SoundCloud.
+            Music catalogue and streams: YouTube Music, resolved on the device.
           files: out/spotify-clone.apk
           token: ${{ secrets.GITHUB_TOKEN }}
