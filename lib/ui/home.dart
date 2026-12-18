@@ -6,6 +6,7 @@ import '../data/library_store.dart';
 import '../data/music_api.dart';
 import '../models.dart';
 import 'kit.dart';
+import 'more.dart';
 
 /// Home, on the «كاسيت» identity and on real catalogue rows.
 class CassetteHomeScreen extends StatefulWidget {
@@ -124,6 +125,7 @@ class _CassetteHomeScreenState extends State<CassetteHomeScreen> {
       for (int i = 0; i < tracks.length; i++)
         GestureDetector(
           onTap: () => onTap(tracks, i),
+          onLongPress: () => showCassetteTrackSheet(context, tracks[i]),
           child: IdTrackRow(
             id,
             index: Kit.index(i),
@@ -299,6 +301,8 @@ class _LivePlaylistScreenState extends State<LivePlaylistScreen> {
                               GestureDetector(
                                 onTap: () => scope.player
                                     .playQueue(p.tracks, i, context: p.title),
+                                onLongPress: () =>
+                                    showCassetteTrackSheet(context, p.tracks[i]),
                                 child: IdTrackRow(
                                   id,
                                   index: Kit.index(i),

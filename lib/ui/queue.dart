@@ -5,6 +5,7 @@ import '../app_scope.dart';
 import '../audio/player_controller.dart';
 import '../models.dart';
 import 'kit.dart';
+import 'more.dart';
 
 /// The queue, from the real play queue.
 class LiveQueueScreen extends StatelessWidget {
@@ -49,6 +50,7 @@ class LiveQueueScreen extends StatelessWidget {
                             for (int i = 0; i < queue.length; i++)
                               GestureDetector(
                                 onTap: () => player.jumpTo(i),
+                                onLongPress: () => showCassetteTrackSheet(context, queue[i]),
                                 child: IdTrackRow(
                                   id,
                                   index: Kit.index(i),

@@ -5,6 +5,7 @@ import '../app_scope.dart';
 import '../data/library_store.dart';
 import '../models.dart';
 import 'kit.dart';
+import 'more.dart';
 
 /// The library, from what is actually on the device: likes, playlists, recents.
 class CassetteLibraryLiveScreen extends StatefulWidget {
@@ -74,6 +75,18 @@ class _CassetteLibraryLiveScreenState extends State<CassetteLibraryLiveScreen> {
                           onTap: _creating ? null : () => _create(library),
                           child: Glyph(G.bolt, size: 18, color: id.accent),
                         ),
+                        const SizedBox(width: 14),
+                        GestureDetector(
+                          onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(builder: (_) => const LiveRadiosScreen())),
+                          child: Glyph(G.radio, size: 18, color: id.text),
+                        ),
+                        const SizedBox(width: 14),
+                        GestureDetector(
+                          onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(builder: (_) => const LiveSettingsScreen())),
+                          child: Glyph(G.tune, size: 18, color: id.text),
+                        ),
                       ],
                     ),
                   ),
@@ -81,8 +94,12 @@ class _CassetteLibraryLiveScreenState extends State<CassetteLibraryLiveScreen> {
                     child: ListView(
                       padding: const EdgeInsets.only(bottom: 16),
                       children: <Widget>[
-                        IdSectionHeader(id, 'أغاني معجبة', number: '٠١',
-                            trailing: '${Kit.count(library.liked.length)} أغنية'),
+                        GestureDetector(
+                          onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(builder: (_) => const LiveLikedScreen())),
+                          child: IdSectionHeader(id, 'أغاني معجبة', number: '٠١',
+                              trailing: '${Kit.count(library.liked.length)} أغنية'),
+                        ),
                         if (library.liked.isEmpty)
                           IdEmptyState(id,
                               title: 'لسه مفيش أغاني معجبة',
@@ -92,6 +109,8 @@ class _CassetteLibraryLiveScreenState extends State<CassetteLibraryLiveScreen> {
                             GestureDetector(
                               onTap: () => scope.player
                                   .playQueue(library.liked, i, context: 'المعجبة'),
+                              onLongPress: () =>
+                                  showCassetteTrackSheet(context, library.liked[i]),
                               child: IdTrackRow(
                                 id,
                                 index: Kit.index(i),
@@ -107,6 +126,8 @@ class _CassetteLibraryLiveScreenState extends State<CassetteLibraryLiveScreen> {
                             trailing: '${Kit.count(library.playlists.length)} قائمة'),
                         for (final UserPlaylist p in library.playlists)
                           ListTile(
+                            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                                builder: (_) => LiveUserPlaylistScreen(playlistId: p.id))),
                             leading: p.artworkSmall() != null
                                 ? idCover(p.artworkSmall()!, width: 40, height: 40, radius: id.radiusSmall)
                                 : Icon(Icons.queue_music, color: id.accent),
@@ -119,6 +140,8 @@ class _CassetteLibraryLiveScreenState extends State<CassetteLibraryLiveScreen> {
                           GestureDetector(
                             onTap: () => scope.player
                                 .playQueue(library.recent, i, context: 'اتسمعت قريب'),
+                            onLongPress: () =>
+                                showCassetteTrackSheet(context, library.recent[i]),
                             child: IdTrackRow(
                               id,
                               index: Kit.index(i),

@@ -8,6 +8,7 @@ import '../data/music_api.dart';
 import '../models.dart';
 import 'home.dart' show LivePlaylistScreen;
 import 'kit.dart';
+import 'more.dart';
 
 /// Search, on real results: songs, artists and playlists from the catalogue.
 class LiveSearchScreen extends StatefulWidget {
@@ -169,6 +170,7 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
           for (int i = 0; i < results.tracks.length; i++)
             GestureDetector(
               onTap: () => scope.player.playQueue(results.tracks, i, context: _query),
+              onLongPress: () => showCassetteTrackSheet(context, results.tracks[i]),
               child: IdTrackRow(
                 id,
                 index: Kit.index(i),
@@ -290,6 +292,7 @@ class _LiveArtistScreenState extends State<LiveArtistScreen> {
                               GestureDetector(
                                 onTap: () => scope.player
                                     .playQueue(_tracks, i, context: widget.artist.name),
+                                onLongPress: () => showCassetteTrackSheet(context, _tracks[i]),
                                 child: IdTrackRow(
                                   id,
                                   index: Kit.index(i),

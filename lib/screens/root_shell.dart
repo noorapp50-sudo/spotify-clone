@@ -10,6 +10,7 @@ import '../ui/kit.dart';
 import '../widgets/sheets.dart';
 import '../ui/home.dart';
 import '../ui/library.dart';
+import '../ui/more.dart';
 import '../ui/player.dart';
 import '../ui/search.dart';
 
@@ -143,7 +144,8 @@ class _BottomNav extends StatelessWidget {
                         if (i < 3) {
                           onSelect(i);
                         } else {
-                          showSnack(context, 'مع بعض لسه مش شغالة.');
+                          Navigator.of(context).push(MaterialPageRoute<void>(
+                              builder: (_) => const LiveTogetherScreen()));
                         }
                       },
                       child: const SizedBox.expand(),
