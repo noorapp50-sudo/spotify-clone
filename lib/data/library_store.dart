@@ -95,6 +95,26 @@ class LibraryStore extends ChangeNotifier {
     playlists
       ..clear()
       ..addAll(_decodePlaylists(p.getString(_kPlaylists)));
+
+    // The library used to hold tracks from the old catalogue. Those carry no
+    // catalogue id, so they could never be played again; drop them once rather
+    // than leaving dead rows in his likes and playlists.
+    bool dropped = false;
+    dropped = liked.any((Track t) => t.videoId == null) || dropped;
+    dropped = recent.any((Track t) => t.videoId == null) || dropped;
+    for (final UserPlaylist pl in playlists) {
+      if (pl.tracks.any((Track t) => t.videoId == null)) dropped = true;
+    }
+    if (dropped) {
+      liked.removeWhere((Track t) => t.videoId == null);
+      recent.removeWhere((Track t) => t.videoId == null);
+      for (final UserPlaylist pl in playlists) {
+        pl.tracks.removeWhere((Track t) => t.videoId == null);
+      }
+      await _saveLiked();
+      await _saveRecent();
+      await _savePlaylists();
+    }
     kDataSaver = dataSaver;
     loaded = true;
     notifyListeners();
