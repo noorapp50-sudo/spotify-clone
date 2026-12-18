@@ -515,6 +515,34 @@ class AudioResolver {
     return f1 > whole ? f1 : whole;
   }
 
+  static double _ratio(String a, String b) {
+    if (a.isEmpty && b.isEmpty) return 1;
+    if (a.isEmpty || b.isEmpty) return 0;
+    final int longest = a.length > b.length ? a.length : b.length;
+    return 1 - (_distance(a, b) / longest);
+  }
+
+  static int _distance(String a, String b) {
+    final List<int> previous = List<int>.generate(b.length + 1, (int i) => i);
+    final List<int> current = List<int>.filled(b.length + 1, 0);
+    for (int i = 1; i <= a.length; i++) {
+      current[0] = i;
+      for (int j = 1; j <= b.length; j++) {
+        final int cost = a.codeUnitAt(i - 1) == b.codeUnitAt(j - 1) ? 0 : 1;
+        final int deletion = previous[j] + 1;
+        final int insertion = current[j - 1] + 1;
+        final int substitution = previous[j - 1] + cost;
+        int best = deletion < insertion ? deletion : insertion;
+        if (substitution < best) best = substitution;
+        current[j] = best;
+      }
+      for (int j = 0; j <= b.length; j++) {
+        previous[j] = current[j];
+      }
+    }
+    return previous[b.length];
+  }
+
   static String _normalize(String value) {
     String text = value.toLowerCase();
     text = text.replaceAll(RegExp(r'\[[^\]]*\]|\([^)]*\)'), ' ');
