@@ -85,12 +85,13 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
     _index = index;
     final Track track = _queue[index];
     trackNotifier.value = track;
+    final String? art = track.artworkLarge();
     mediaItem.add(MediaItem(
       id: '${track.id}',
       title: track.title,
       artist: track.artistName,
       album: contextNotifier.value.isEmpty ? 'SoundCloud' : contextNotifier.value,
-      artUri: Uri.tryParse(track.artworkLarge() ?? ''),
+      artUri: (art == null || art.isEmpty) ? null : Uri.tryParse(art),
       duration: track.duration,
     ));
     final int token = ++_loadToken;
