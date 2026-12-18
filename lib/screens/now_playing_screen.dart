@@ -311,10 +311,16 @@ class _Scrubber extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
-                  Text(formatDurationMs(shown.inMilliseconds),
-                      style: const TextStyle(fontSize: 11, color: AppColors.muted)),
-                  Text('-${formatDurationMs(remaining)}',
-                      style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+                  Text(
+                    formatDurationMs(shown.inMilliseconds),
+                    textDirection: TextDirection.ltr,
+                    style: const TextStyle(fontSize: 11, color: AppColors.muted),
+                  ),
+                  Text(
+                    '-${formatDurationMs(remaining)}',
+                    textDirection: TextDirection.ltr,
+                    style: const TextStyle(fontSize: 11, color: AppColors.muted),
+                  ),
                 ],
               ),
             ),

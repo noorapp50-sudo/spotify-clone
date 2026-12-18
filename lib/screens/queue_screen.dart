@@ -42,12 +42,16 @@ class QueueScreen extends StatelessWidget {
             );
           }
           return ListView(
-            padding: const EdgeInsets.only(bottom: 24),
+            padding: const EdgeInsets.only(bottom: 36),
             children: <Widget>[
               if (current != null) ...<Widget>[
                 const SectionHeader(
                     title: 'Now playing', padding: EdgeInsets.fromLTRB(16, 12, 16, 4)),
-                TrackRowCompact(track: current, isCurrent: true),
+                TrackRowCompact(
+                  track: current,
+                  isCurrent: true,
+                  onMore: () => _remove(context, player, player.currentIndex),
+                ),
                 const Divider(color: AppColors.divider, height: 24),
               ],
               if (upcoming.isEmpty)
