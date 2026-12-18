@@ -6,6 +6,7 @@ import 'audio/player_controller.dart';
 import 'audio/player_handler.dart';
 import 'data/library_store.dart';
 import 'data/soundcloud_api.dart';
+import 'data/soundcloud_catalogue.dart';
 import 'screens/splash_screen.dart';
 import 'theme.dart';
 
@@ -13,6 +14,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final SoundCloudApi api = SoundCloudApi();
+  final SoundCloudCatalogue catalogue = SoundCloudCatalogue();
   final LibraryStore library = LibraryStore();
   await library.load();
 
@@ -30,18 +32,21 @@ Future<void> main() async {
   handler.autoplayNotifier.value = library.autoplay;
   library.addListener(() => handler.autoplayNotifier.value = library.autoplay);
 
-  runApp(SpotifyCloneApp(api: api, library: library, player: player));
+  runApp(SpotifyCloneApp(
+      api: api, catalogue: catalogue, library: library, player: player));
 }
 
 class SpotifyCloneApp extends StatelessWidget {
   const SpotifyCloneApp({
     super.key,
     required this.api,
+    required this.catalogue,
     required this.library,
     required this.player,
   });
 
   final SoundCloudApi api;
+  final SoundCloudCatalogue catalogue;
   final LibraryStore library;
   final PlayerController player;
 
@@ -49,6 +54,7 @@ class SpotifyCloneApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppScope(
       api: api,
+      catalogue: catalogue,
       library: library,
       player: player,
       child: MaterialApp(

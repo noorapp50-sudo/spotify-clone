@@ -25,6 +25,9 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
   SearchResults? _results;
   bool _loading = false;
   String? _error;
+  /// The catalogue people search by default is SoundCloud, because every row
+  /// it returns has a full stream behind it. YouTube is the second option.
+  String _source = 'soundcloud';
 
   @override
   void dispose() {
@@ -59,8 +62,14 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
       _error = null;
     });
     try {
-      final SearchResults results =
-          await AppScope.of(context).api.search(query);
+      final AppScope scope = AppScope.of(context);
+      final SearchResults results = _source == 'soundcloud'
+          ? SearchResults(
+              tracks: await scope.catalogue.search(query),
+              artists: const <Artist>[],
+              playlists: const <Playlist>[],
+            )
+          : await scope.api.search(query);
       if (!mounted || _query != query) return;
       setState(() {
         _results = results;
@@ -102,6 +111,7 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
                 ),
               ),
               _field(id),
+              _sourceRow(id),
               const SizedBox(height: 8),
               Expanded(child: _body(id, scope, results)),
             ],
@@ -147,6 +157,44 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
               },
               child: Text('مسح', style: id.body(10, color: id.accent)),
             ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sourceRow(Identity id) {
+    Widget chip(String key, String label) {
+      final bool on = _source == key;
+      return GestureDetector(
+        onTap: () {
+          if (_source == key) return;
+          setState(() => _source = key);
+          if (_query.isNotEmpty) _run(_query);
+        },
+        child: Container(
+          margin: const EdgeInsets.only(left: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: on ? id.accentAlt.withOpacity(0.16) : id.surface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+                color: on ? id.accentAlt : id.line,
+                width: on ? 1 : id.borderWidth),
+          ),
+          child: Text(label,
+              style: id.body(10.5,
+                  color: on ? id.accentAlt : id.muted,
+                  weight: FontWeight.w700)),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 8, 16, 0),
+      child: Row(
+        children: <Widget>[
+          chip('soundcloud', 'ساوند كلاود'),
+          chip('youtube', 'يوتيوب'),
         ],
       ),
     );

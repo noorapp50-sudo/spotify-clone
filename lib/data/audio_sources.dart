@@ -22,6 +22,7 @@ import 'package:http/http.dart' as http;
 
 import '../models.dart';
 import 'music_api.dart';
+import 'soundcloud_catalogue.dart';
 
 class ResolvedAudio {
   const ResolvedAudio({
@@ -67,17 +68,18 @@ class _CachedResolution {
 }
 
 class AudioResolver {
-  AudioResolver({MusicApi? youtube, http.Client? client})
+  AudioResolver({MusicApi? youtube, http.Client? client, SoundCloudCatalogue? catalogue})
       : _youtube = youtube ?? MusicApi(),
-        _client = client ?? http.Client();
+        _client = client ?? http.Client(),
+        _catalogue = catalogue ?? SoundCloudCatalogue(client: client);
 
   final MusicApi _youtube;
   final http.Client _client;
+  final SoundCloudCatalogue _catalogue;
 
   final Map<int, _CachedResolution> _cache = <int, _CachedResolution>{};
   static const Duration _ttl = Duration(minutes: 10);
 
-  String? _scClientId;
 
   /// A candidate needs this much backing before its audio is used.
   static const double _acceptScore = 2.2;
@@ -93,6 +95,17 @@ class AudioResolver {
     final _CachedResolution? cached = _cache[track.id];
     if (cached != null && DateTime.now().difference(cached.at) < _ttl) {
       return cached.audio;
+    }
+
+    // A row that came from the SoundCloud catalogue carries its own stream:
+    // no matching, no guessing.
+    if (track.transcodings.isNotEmpty) {
+      final ResolvedAudio? own = await _fromOwnTranscodings(track);
+      if (own != null) {
+        print('[audio] "${track.title}" -> soundcloud (catalogue row)');
+        _cache[track.id] = _CachedResolution(own, DateTime.now());
+        return own;
+      }
     }
 
     final List<Future<ResolvedAudio?> Function()> sources =
@@ -130,43 +143,28 @@ class AudioResolver {
 
   // ---------------------------------------------------------------- SoundCloud
 
-  Future<String?> _soundCloudClientId() async {
-    final String? known = _scClientId;
-    if (known != null) return known;
-    final http.Response home = await _client
-        .get(Uri.parse('https://soundcloud.com/'), headers: _ua)
-        .timeout(const Duration(seconds: 15));
-    if (home.statusCode != 200) return null;
-    final Iterable<Match> assets = RegExp(
-            r'src="(https://a-v2\.sndcdn\.com/assets/[^"]+\.js)"')
-        .allMatches(home.body);
-    final List<String> urls = assets
-        .map((Match m) => m.group(1) ?? '')
-        .where((String u) => u.isNotEmpty)
-        .toList()
-        .reversed
-        .take(10)
-        .toList();
-    for (final String url in urls) {
-      try {
-        final http.Response js = await _client
-            .get(Uri.parse(url), headers: _ua)
-            .timeout(const Duration(seconds: 15));
-        final RegExpMatch? m =
-            RegExp(r'client_id:"([A-Za-z0-9]{32})"').firstMatch(js.body);
-        if (m != null) {
-          _scClientId = m.group(1);
-          return _scClientId;
-        }
-      } catch (_) {
-        continue;
-      }
+  Future<ResolvedAudio?> _fromOwnTranscodings(Track track) async {
+    final String? cid = await _catalogue.clientId();
+    if (cid == null) return null;
+    final List<Transcoding> ordered = <Transcoding>[
+      ...track.transcodings.where((Transcoding t) => t.protocol == 'progressive'),
+      ...track.transcodings.where((Transcoding t) => t.protocol == 'hls'),
+    ];
+    for (final Transcoding t in ordered) {
+      final String? stream = await _openTranscoding(t.url, cid);
+      if (stream == null) continue;
+      return ResolvedAudio(
+        url: stream,
+        source: 'soundcloud',
+        fullLength: true,
+        isHls: t.protocol == 'hls',
+      );
     }
     return null;
   }
 
   Future<ResolvedAudio?> _fromSoundCloud(Track track) async {
-    final String? cid = await _soundCloudClientId();
+    final String? cid = await _catalogue.clientId();
     if (cid == null) return null;
 
     final List<Map<String, dynamic>> hits = <Map<String, dynamic>>[];

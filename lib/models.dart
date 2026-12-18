@@ -77,11 +77,19 @@ String compactCount(int n) {
 String pluralSongs(int n) => n == 1 ? '1 song' : '$n songs';
 
 class Transcoding {
-  Transcoding({required this.preset, required this.url, required this.mimeType});
+  Transcoding({
+    required this.preset,
+    required this.url,
+    required this.mimeType,
+    this.protocol = '',
+  });
 
   final String preset;
   final String url;
   final String mimeType;
+
+  /// 'progressive' or 'hls' on SoundCloud; empty for the catalogue's own data.
+  final String protocol;
 
   factory Transcoding.fromJson(Map<String, dynamic> json) {
     final Map<String, dynamic> format =
@@ -90,6 +98,7 @@ class Transcoding {
       preset: (json['preset'] ?? '') as String,
       url: (json['url'] ?? '') as String,
       mimeType: (format['mime_type'] ?? '') as String,
+      protocol: (format['protocol'] ?? '') as String,
     );
   }
 }

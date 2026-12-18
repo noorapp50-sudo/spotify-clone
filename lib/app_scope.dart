@@ -3,18 +3,21 @@ import 'package:flutter/widgets.dart';
 import 'audio/player_controller.dart';
 import 'data/library_store.dart';
 import 'data/soundcloud_api.dart';
+import 'data/soundcloud_catalogue.dart';
 
 /// Holds the three long-lived services for the whole app.
 class AppScope extends InheritedWidget {
   const AppScope({
     super.key,
     required this.api,
+    required this.catalogue,
     required this.library,
     required this.player,
     required super.child,
   });
 
   final SoundCloudApi api;
+  final SoundCloudCatalogue catalogue;
   final LibraryStore library;
   final PlayerController player;
 
@@ -28,6 +31,7 @@ class AppScope extends InheritedWidget {
   @override
   bool updateShouldNotify(AppScope oldWidget) =>
       api != oldWidget.api ||
+      catalogue != oldWidget.catalogue ||
       library != oldWidget.library ||
       player != oldWidget.player;
 }
