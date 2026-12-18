@@ -12,7 +12,7 @@ enum RepeatMode { off, all, one }
 /// Playback engine. Owns the queue and the just_audio player, and publishes
 /// what the system notification and the lock screen need.
 class AppAudioHandler extends BaseAudioHandler with SeekHandler {
-  AppAudioHandler({required this.api, this.localPath}) {
+  AppAudioHandler({required this.api}) {
     player.playbackEventStream.map(_transformEvent).pipe(playbackState);
     player.processingStateStream.listen((ProcessingState state) {
       if (state == ProcessingState.completed) {
@@ -22,7 +22,6 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   final SoundCloudApi api;
-  final String? Function(int)? localPath;
   int? _loadedId;
   final AudioPlayer player = AudioPlayer();
 
@@ -105,16 +104,9 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
     try {
       await player.stop();
       if (token != _loadToken) return;
-      if (track.id < 0) {
-        final String? path = localPath?.call(track.id);
-        if (path == null)
-          throw ApiException('الملف مش موجود في المكتبة المحلية.');
-        await player.setFilePath(path);
-      } else {
-        final String url = await api.streamUrl(track.id);
-        if (token != _loadToken) return;
-        await player.setUrl(url);
-      }
+      final String url = await api.streamUrl(track.id);
+      if (token != _loadToken) return;
+      await player.setUrl(url);
       if (token != _loadToken) return;
       _loadedId = track.id;
       _resolving = false;

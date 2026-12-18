@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import '../app_scope.dart';
 import '../data/library_store.dart';
 import 'kit.dart';
-import 'local_audio.dart';
 import 'more.dart';
 
 /// The library, from what is actually on the device: likes, playlists, recents.
@@ -76,6 +75,7 @@ class _CassetteLibraryLiveScreenState extends State<CassetteLibraryLiveScreen> {
                         Text(Ar.library, style: id.display(22)),
                         const Spacer(),
                         GestureDetector(
+                          key: const ValueKey('cassette-create-playlist'),
                           onTap: _creating ? null : () => _create(library),
                           child: Glyph(G.bolt, size: 18, color: id.accent),
                         ),
@@ -150,30 +150,12 @@ class _CassetteLibraryLiveScreenState extends State<CassetteLibraryLiveScreen> {
                                 '${Kit.count(p.tracks.length)} أغنية',
                                 style: id.body(10, color: id.muted)),
                           ),
-                        if (scope.offline != null)
-                          ListTile(
-                            leading: const Icon(Icons.audio_file_outlined),
-                            title: Text('مكتبتي المحلية', style: id.body(13)),
-                            onTap: () => Navigator.of(context)
-                                .push(MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  LocalAudioScreen(library: scope.offline!),
-                            )),
-                          ),
                         ListTile(
                           leading: const Icon(Icons.bar_chart),
                           title: Text('الإحصاءات', style: id.body(13)),
                           onTap: () => Navigator.of(context)
                               .push(MaterialPageRoute<void>(
                             builder: (_) => const LiveStatsScreen(),
-                          )),
-                        ),
-                        ListTile(
-                          leading: const Icon(Icons.people_outline),
-                          title: Text(Ar.navTogether, style: id.body(13)),
-                          onTap: () => Navigator.of(context)
-                              .push(MaterialPageRoute<void>(
-                            builder: (_) => const LiveTogetherScreen(),
                           )),
                         ),
                         IdSectionHeader(id, 'اتسمعت قريب', number: '٠٣'),

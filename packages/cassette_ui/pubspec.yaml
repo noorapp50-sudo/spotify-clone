@@ -18,7 +18,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/covers/
     - assets/logos/
     - assets/fonts/MaterialIcons-Regular.otf
   fonts:

@@ -332,45 +332,6 @@ class LiveUserPlaylistScreen extends StatelessWidget {
   }
 }
 
-/// مع بعض needs a shared session between two phones, and the app has no
-/// server by design, so the screen says that instead of showing a mock.
-class LiveTogetherScreen extends StatelessWidget {
-  const LiveTogetherScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    const Identity id = kCassette;
-    return Scaffold(
-      backgroundColor: id.bg,
-      body: SafeArea(
-        child: Column(
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 6, 8, 0),
-              child: Row(
-                children: <Widget>[
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: Glyph(G.chevron, size: 18, color: id.text),
-                  ),
-                  Text(Ar.navTogether, style: id.display(18)),
-                ],
-              ),
-            ),
-            Expanded(
-              child: IdEmptyState(id,
-                  title: 'مع بعض لسه مش شغالة',
-                  hint:
-                      'السمع مع بعض محتاج سيرفر يوصّل التليفونين، والتطبيق ده شغال من غير سيرفر. '
-                      'لو حبيت، دي أول حاجة نضيفها بعد كده.'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 /// The row menu, on the identity: like, and add to one of the person's lists.
 Future<void> showCassetteTrackSheet(BuildContext context, Track track) async {
   const Identity id = kCassette;
