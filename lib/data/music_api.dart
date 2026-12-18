@@ -91,23 +91,33 @@ class MusicApi {
       final _CacheEntry? hit = _cache[key];
       if (hit != null && DateTime.now().difference(hit.at) < _ttl) return hit.data;
     }
-    final http.Response res = await _client
-        .post(
-          Uri.parse('$host$path'),
-          headers: <String, String>{
-            'Content-Type': 'application/json',
-            'User-Agent': userAgent ?? (vr ? _vrUa : _webUa),
-            'Origin': host,
-            'Referer': '$host/',
-            'Accept-Language': 'en-US,en;q=0.9,ar;q=0.8',
-          },
-          body: jsonEncode(body),
-        )
-        .timeout(const Duration(seconds: 25));
-    if (res.statusCode != 200) {
-      throw ApiException('YouTube Music answered ${res.statusCode}.');
+    final http.Response res;
+    try {
+      res = await _client
+          .post(
+            Uri.parse('$host$path'),
+            headers: <String, String>{
+              'Content-Type': 'application/json',
+              'User-Agent': userAgent ?? (vr ? _vrUa : _webUa),
+              'Origin': host,
+              'Referer': '$host/',
+              'Accept-Language': 'en-US,en;q=0.9,ar;q=0.8',
+            },
+            body: jsonEncode(body),
+          )
+          .timeout(const Duration(seconds: 25));
+    } catch (_) {
+      throw ApiException('مش قادر أوصل للنت دلوقتي، جرّب تاني.');
     }
-    final dynamic data = jsonDecode(utf8.decode(res.bodyBytes));
+    if (res.statusCode != 200) {
+      throw ApiException('مش قادر أجيب الأغاني دلوقتي، جرّب تاني بعد شوية.');
+    }
+    final dynamic data;
+    try {
+      data = jsonDecode(utf8.decode(res.bodyBytes));
+    } catch (_) {
+      throw ApiException('مش قادر أقرا الرد، جرّب تاني.');
+    }
     if (useCache) {
       if (_cache.length > 120) _cache.clear();
       _cache[key] = _CacheEntry(data, DateTime.now());
@@ -645,7 +655,9 @@ class MusicApi {
       useCache: false,
       userAgent: _playerUa(clientName),
     );
-    if (data is! Map) throw ApiException('YouTube Music returned nothing for this track.');
+    if (data is! Map) {
+      throw ApiException('مش قادر أشغّل الأغنية دي دلوقتي، جرّب أغنية تانية.');
+    }
     return Map<String, dynamic>.from(data);
   }
 
@@ -680,12 +692,11 @@ class MusicApi {
     }
     print('[ytmusic] refused video=$videoId tried=${order.join(',')} last=${lastReason ?? 'none'}');
     if (lastReason != null && lastReason.toLowerCase().contains('not a bot')) {
-      throw ApiException('YouTube refused this track on this network. Try mobile data or another Wi-Fi.');
+      throw ApiException(
+        'مش قادر أشغّل الأغنية دي من الشبكة دي دلوقتي، جرّب أغنية تانية أو شبكة تانية.',
+      );
     }
-    if (lastReason != null && lastReason.isNotEmpty) {
-      throw ApiException('This track cannot be played: $lastReason');
-    }
-    throw ApiException('This track cannot be played right now.');
+    throw ApiException('مش قادر أشغّل الأغنية دي دلوقتي، جرّب أغنية تانية.');
   }
 
   /// A fresh, direct audio URL. Never cached: they expire within hours and they
@@ -698,7 +709,9 @@ class MusicApi {
       ...((sd['adaptiveFormats'] as List?) ?? <dynamic>[]),
       ...((sd['formats'] as List?) ?? <dynamic>[]),
     ];
-    if (all.isEmpty) throw ApiException('No audio stream for this track.');
+    if (all.isEmpty) {
+      throw ApiException('مش قادر أشغّل الأغنية دي دلوقتي، جرّب أغنية تانية.');
+    }
     Map<dynamic, dynamic>? chosen;
     for (final int itag in <int>[140, 251, 139, 249]) {
       for (final dynamic f in all) {
@@ -719,7 +732,7 @@ class MusicApi {
     }
     final dynamic url = chosen?['url'];
     if (url is! String || url.isEmpty) {
-      throw ApiException('No direct audio stream for this track.');
+      throw ApiException('مش قادر أشغّل الأغنية دي دلوقتي، جرّب أغنية تانية.');
     }
     return url;
   }
@@ -727,7 +740,7 @@ class MusicApi {
   String _requireSource(int id, String kind) {
     final String? source = sourceIdForId(id);
     if (source == null || source.isEmpty) {
-      throw ApiException('This $kind is no longer in the catalogue. Search again.');
+      throw ApiException('الأغنية دي مش موجودة في الكتالوج، دوّر عليها تاني.');
     }
     return source;
   }
