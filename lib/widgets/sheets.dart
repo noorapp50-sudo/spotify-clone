@@ -12,7 +12,7 @@ void showSnack(BuildContext context, String message) {
   messenger.hideCurrentSnackBar();
   messenger.showSnackBar(SnackBar(
     content: Text(message),
-    duration: const Duration(seconds: 2),
+    duration: const Duration(seconds: 4),
     margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
   ));
 }

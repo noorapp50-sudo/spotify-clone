@@ -135,7 +135,7 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
                 _controller.clear();
                 _onChanged('');
               },
-              child: Text(Ar.close, style: id.body(10, color: id.accent)),
+              child: Text('مسح', style: id.body(10, color: id.accent)),
             ),
         ],
       ),

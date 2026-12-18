@@ -337,7 +337,11 @@ class IdMiniPlayer extends StatelessWidget {
       required this.artist,
       required this.cover,
       this.time,
-      this.progress = 0.33});
+      this.progress = 0.33,
+      this.isPlaying = true,
+      this.onPlay,
+      this.onNext,
+      this.onPrevious});
   final Identity id;
   final String title;
   final String artist;
@@ -347,6 +351,10 @@ class IdMiniPlayer extends StatelessWidget {
   final String? time;
   final String cover;
   final double progress;
+  final bool isPlaying;
+  final VoidCallback? onPlay;
+  final VoidCallback? onNext;
+  final VoidCallback? onPrevious;
 
   @override
   Widget build(BuildContext context) {
@@ -393,16 +401,27 @@ class IdMiniPlayer extends StatelessWidget {
           // forward sits on the right of the pause, back on the left. The
           // waveform that used to live here was decoration in the slot the
           // most-pressed button in a player belongs in.
-          Glyph(G.next, size: 15, color: id.text, mirror: false),
-          const SizedBox(width: 9),
-          Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(color: id.accent, shape: BoxShape.circle),
-            child: Center(child: Glyph(G.pause, size: 9, color: id.onAccent)),
+          GestureDetector(
+            onTap: onNext,
+            child: Glyph(G.next, size: 15, color: id.text, mirror: false),
           ),
           const SizedBox(width: 9),
-          Glyph(G.next, size: 15, color: id.text, mirror: true),
+          GestureDetector(
+            onTap: onPlay,
+            child: Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(color: id.accent, shape: BoxShape.circle),
+              child: Center(
+                  child: Glyph(isPlaying ? G.pause : G.play,
+                      size: 9, color: id.onAccent, mirror: false)),
+            ),
+          ),
+          const SizedBox(width: 9),
+          GestureDetector(
+            onTap: onPrevious,
+            child: Glyph(G.next, size: 15, color: id.text, mirror: true),
+          ),
         ],
       ),
     );

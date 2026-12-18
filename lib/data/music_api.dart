@@ -430,7 +430,8 @@ class MusicApi {
     final List<Track> out = <Track>[];
     for (final Map<dynamic, dynamic> item in _items(data)) {
       final Track? t = _trackFromItem(item);
-      if (t != null) out.add(t);
+      // A song, not an hour-long compilation video wearing the same filter.
+      if (t != null && t.durationMs > 0 && t.durationMs <= 20 * 60 * 1000) out.add(t);
       if (out.length >= limit) break;
     }
     return out;
@@ -476,11 +477,11 @@ class MusicApi {
     int limit = 20,
   }) {
     const Map<String, String> rows = <String, String>{
-      'soundcloud:genres:all-music': 'top hits',
+      'soundcloud:genres:all-music': 'أغاني جديدة',
       'electronic': 'electronic music',
       'hiphop': 'hip hop',
     };
-    return searchTracks(rows[genre] ?? 'top hits', limit: limit);
+    return searchTracks(rows[genre] ?? 'أغاني جديدة', limit: limit);
   }
 
   Future<Playlist> playlist(int id) async {

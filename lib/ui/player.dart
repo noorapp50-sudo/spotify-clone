@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
 import '../audio/player_controller.dart';
+import '../audio/player_handler.dart' show RepeatMode;
 import '../models.dart';
 import 'kit.dart';
 import 'queue.dart';
@@ -146,7 +147,7 @@ class LivePlayerScreen extends StatelessWidget {
       children: <Widget>[
         IconButton(
           onPressed: player.toggleShuffle,
-          icon: Glyph(G.next, size: 16, color: player.shuffle ? id.accentAlt : id.muted),
+          icon: Glyph(G.spark, size: 16, color: player.shuffle ? id.accentAlt : id.muted),
         ),
         const SizedBox(width: 6),
         IconButton(
@@ -179,7 +180,7 @@ class LivePlayerScreen extends StatelessWidget {
         const SizedBox(width: 6),
         IconButton(
           onPressed: player.cycleRepeat,
-          icon: Glyph(G.bolt, size: 16, color: id.muted),
+          icon: Glyph(G.eq, size: 16, color: player.repeat == RepeatMode.off ? id.muted : id.accentAlt),
         ),
       ],
     );
