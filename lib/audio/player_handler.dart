@@ -4,6 +4,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 
+import '../data/audio_sources.dart';
 import '../data/soundcloud_api.dart';
 import '../models.dart';
 
@@ -12,7 +13,8 @@ enum RepeatMode { off, all, one }
 /// Playback engine. Owns the queue and the just_audio player, and publishes
 /// what the system notification and the lock screen need.
 class AppAudioHandler extends BaseAudioHandler with SeekHandler {
-  AppAudioHandler({required this.api}) {
+  AppAudioHandler({required this.api, AudioResolver? resolver})
+      : resolver = resolver ?? AudioResolver() {
     player.playbackEventStream.map(_transformEvent).pipe(playbackState);
     player.processingStateStream.listen((ProcessingState state) {
       if (state == ProcessingState.completed) {
@@ -22,6 +24,7 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   final SoundCloudApi api;
+  final AudioResolver resolver;
   int? _loadedId;
   final AudioPlayer player = AudioPlayer();
 
@@ -106,9 +109,13 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
     try {
       await player.stop();
       if (token != _loadToken) return;
-      final String url = await api.streamUrl(track.id);
+      final ResolvedAudio audio = await resolver.resolve(track);
       if (token != _loadToken) return;
-      await player.setUrl(url);
+      if (audio.isHls) {
+        await player.setAudioSource(HlsAudioSource(Uri.parse(audio.url)));
+      } else {
+        await player.setUrl(audio.url);
+      }
       if (token != _loadToken) return;
       _loadedId = track.id;
       _resolving = false;
