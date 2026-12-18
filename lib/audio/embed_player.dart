@@ -68,9 +68,19 @@ class EmbedPlayer {
         baseUrl: WebUri('https://cassette.app/'),
       );
       print('[embed] loaded $videoId');
+      unawaited(_retryPlay());
     } catch (error) {
       print('[embed] load failed: $error');
       failure.value = 'مش قادر أشغّل الأغنية دي دلوقتي.';
+    }
+  }
+
+  /// The player sometimes starts late; nudge it without blocking the load.
+  Future<void> _retryPlay() async {
+    for (int i = 0; i < 8; i++) {
+      await Future<void>.delayed(const Duration(seconds: 2));
+      if (!_wantPlaying || playing.value) return;
+      await _js('cPlay()');
     }
   }
 
@@ -121,6 +131,7 @@ class EmbedPlayer {
       return;
     }
     final String event = (data['e'] as String?) ?? '';
+    print('[embed] msg $event $raw');
     if (event == 'state') {
       final int state = (data['v'] as num?)?.toInt() ?? -1;
       if (state == 1) {
@@ -185,10 +196,11 @@ iframe{border:0;width:100%;height:100%}</style>
 var f = document.getElementById('f');
 function send(o){ try { window.flutter_inappwebview.callHandler('yt', JSON.stringify(o)); } catch (e) {} }
 function post(o){ try { f.contentWindow.postMessage(JSON.stringify(o), '*'); } catch (e) {} }
-function cPlay(){ post({event:'command', func:'playVideo', args:[]}); }
-function cPause(){ post({event:'command', func:'pauseVideo', args:[]}); }
-function cStop(){ post({event:'command', func:'stopVideo', args:[]}); }
+function cPlay(){ post({event:'command', func:'playVideo', args:''}); }
+function cPause(){ post({event:'command', func:'pauseVideo', args:''}); }
+function cStop(){ post({event:'command', func:'stopVideo', args:''}); }
 function cSeek(s){ post({event:'command', func:'seekTo', args:[s, true]}); }
+send({e:'log', m:'script ready'});
 window.addEventListener('message', function (e) {
   var d;
   try { d = JSON.parse(e.data); } catch (err) { return; }
