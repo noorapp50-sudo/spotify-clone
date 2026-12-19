@@ -122,7 +122,7 @@ class _CassettePainter extends CustomPainter {
     // label window
     final Rect label = Rect.fromLTWH(w * 0.1, h * 0.1, w * 0.8, h * 0.46);
     canvas.drawRRect(RRect.fromRectAndRadius(label, Radius.circular(h * 0.07)),
-        Paint()..color = ink.withValues(alpha: 0.10));
+        Paint()..color = ink.withOpacity(0.10));
 
     // reels: spools with hubs, not eyes
     final double r = h * 0.11;
@@ -143,22 +143,22 @@ class _CassettePainter extends CustomPainter {
     // tape running between the reels
     canvas.drawLine(Offset(w * 0.34, h * 0.5), Offset(w * 0.66, h * 0.5),
         Paint()
-          ..color = ink.withValues(alpha: 0.45)
+          ..color = ink.withOpacity(0.45)
           ..strokeWidth = w * 0.045);
 
     // head slot: a wide slot with tape guides, not a mouth
     final Rect slot = Rect.fromLTWH(w * 0.22, h * 0.76, w * 0.56, h * 0.1);
     canvas.drawRRect(RRect.fromRectAndRadius(slot, Radius.circular(h * 0.03)),
-        Paint()..color = ink.withValues(alpha: 0.6));
+        Paint()..color = ink.withOpacity(0.6));
     canvas.drawLine(Offset(slot.left + w * 0.06, slot.center.dy),
         Offset(slot.right - w * 0.06, slot.center.dy),
         Paint()
-          ..color = reel.withValues(alpha: 0.8)
+          ..color = reel.withOpacity(0.8)
           ..strokeWidth = w * 0.022);
 
     // screws
     for (final double sx in <double>[w * 0.1, w * 0.9]) {
-      canvas.drawCircle(Offset(sx, h * 0.62), w * 0.022, Paint()..color = ink.withValues(alpha: 0.5));
+      canvas.drawCircle(Offset(sx, h * 0.62), w * 0.022, Paint()..color = ink.withOpacity(0.5));
     }
   }
 
@@ -670,7 +670,7 @@ class _BrandBar extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              border: Border.all(color: kFuchsia.withValues(alpha: 0.6)),
+              border: Border.all(color: kFuchsia.withOpacity(0.6)),
               borderRadius: BorderRadius.circular(5),
             ),
             child: Text('بيتا', style: body(8.5, color: kFuchsia, weight: FontWeight.w700, spacing: 0.6)),
@@ -713,7 +713,7 @@ class _Chip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: fill ?? Colors.transparent,
-        border: Border.all(color: fill ?? color.withValues(alpha: 0.35)),
+        border: Border.all(color: fill ?? color.withOpacity(0.35)),
         borderRadius: BorderRadius.circular(7),
       ),
       child: Row(
@@ -756,9 +756,9 @@ class _Hero extends StatelessWidget {
                     end: Alignment.bottomCenter,
                     stops: const <double>[0, 0.35, 0.72, 1],
                     colors: <Color>[
-                      kInk.withValues(alpha: 0.10),
-                      kInk.withValues(alpha: 0.25),
-                      kInk.withValues(alpha: 0.86),
+                      kInk.withOpacity(0.10),
+                      kInk.withOpacity(0.25),
+                      kInk.withOpacity(0.86),
                       kInk,
                     ],
                   ),
@@ -776,7 +776,7 @@ class _Hero extends StatelessWidget {
                       color: kAcid,
                       borderRadius: BorderRadius.circular(6),
                       boxShadow: <BoxShadow>[
-                        BoxShadow(color: kFuchsia.withValues(alpha: 0.9), offset: const Offset(3, 3)),
+                        BoxShadow(color: kFuchsia.withOpacity(0.9), offset: const Offset(3, 3)),
                       ],
                     ),
                     child: Text('شريط اليوم',
@@ -790,7 +790,7 @@ class _Hero extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: kInk.withValues(alpha: 0.55),
+                    color: kInk.withOpacity(0.55),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(color: Colors.white24),
                   ),
@@ -826,7 +826,7 @@ class _Hero extends StatelessWidget {
                           color: kFuchsia,
                           shape: BoxShape.circle,
                           boxShadow: <BoxShadow>[
-                            BoxShadow(color: kAcid.withValues(alpha: 0.35), offset: const Offset(0, 4), blurRadius: 12),
+                            BoxShadow(color: kAcid.withOpacity(0.35), offset: const Offset(0, 4), blurRadius: 12),
                           ],
                         ),
                         child: const Glyph(G.play, color: Colors.white, size: 22),
@@ -893,7 +893,7 @@ class _DataStrip extends StatelessWidget {
                 width: 26,
                 height: 26,
                 decoration: BoxDecoration(
-                  color: kAcid.withValues(alpha: 0.14),
+                  color: kAcid.withOpacity(0.14),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Glyph(G.bolt, size: 14, color: kAcid),
@@ -1019,11 +1019,11 @@ class _Radios extends StatelessWidget {
                     begin: Alignment.topRight,
                     end: Alignment.bottomLeft,
                     colors: first
-                        ? <Color>[kFuchsia.withValues(alpha: 0.32), kSurface]
+                        ? <Color>[kFuchsia.withOpacity(0.32), kSurface]
                         : <Color>[kSurface2, kSurface],
                   ),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: first ? kFuchsia.withValues(alpha: 0.5) : kLine),
+                  border: Border.all(color: first ? kFuchsia.withOpacity(0.5) : kLine),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1090,7 +1090,7 @@ class _TrackRow extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 6),
       padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
-        color: kSurface.withValues(alpha: 0.75),
+        color: kSurface.withOpacity(0.75),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: kLine),
       ),
@@ -1120,7 +1120,7 @@ class _TrackRow extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                       decoration: BoxDecoration(
-                        color: kAcid.withValues(alpha: 0.14),
+                        color: kAcid.withOpacity(0.14),
                         borderRadius: BorderRadius.circular(3),
                       ),
                       child: Text('نسخة واحدة',
@@ -1158,7 +1158,7 @@ class _MiniPlayer extends StatelessWidget {
       decoration: BoxDecoration(
         color: kSurface2,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: kFuchsia.withValues(alpha: 0.35)),
+        border: Border.all(color: kFuchsia.withOpacity(0.35)),
       ),
       child: Row(
         children: <Widget>[
@@ -1222,7 +1222,7 @@ class _Nav extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
                   decoration: BoxDecoration(
-                    color: active ? kAcid.withValues(alpha: 0.14) : Colors.transparent,
+                    color: active ? kAcid.withOpacity(0.14) : Colors.transparent,
                     borderRadius: BorderRadius.circular(9),
                   ),
                   child: Glyph(item[1] as G,
@@ -1335,7 +1335,7 @@ class IdentitySheet extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: palette[i],
                                   borderRadius: BorderRadius.circular(7),
-                                  border: Border.all(color: fg.withValues(alpha: 0.14)),
+                                  border: Border.all(color: fg.withOpacity(0.14)),
                                 ),
                               ),
                               const SizedBox(height: 3),
@@ -1430,7 +1430,7 @@ class D1Icon extends StatelessWidget {
         border: Border.all(color: kLine),
         boxShadow: <BoxShadow>[
           BoxShadow(
-              color: kFuchsia.withValues(alpha: 0.5), offset: const Offset(3, 4), blurRadius: 0),
+              color: kFuchsia.withOpacity(0.5), offset: const Offset(3, 4), blurRadius: 0),
         ],
       ),
       child: Center(child: CassetteMark(size: size * 0.56)),

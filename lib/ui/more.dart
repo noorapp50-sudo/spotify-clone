@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../app_scope.dart';
 import '../data/library_store.dart';
 import '../models.dart';
+import 'cover.dart';
 import 'kit.dart';
 
 /// Settings, on the identity, with the same switches the old screen had.

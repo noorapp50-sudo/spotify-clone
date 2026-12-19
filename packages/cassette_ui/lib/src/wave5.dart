@@ -153,8 +153,8 @@ class CassetteStatsScreen extends StatelessWidget {
                                         height: 15,
                                         decoration: BoxDecoration(
                                           color: switch (_days[r * 7 + c]) {
-                                            1 => _id.accent.withValues(alpha: 0.35),
-                                            2 => _id.accent.withValues(alpha: 0.7),
+                                            1 => _id.accent.withOpacity(0.35),
+                                            2 => _id.accent.withOpacity(0.7),
                                             3 => _id.accent,
                                             _ => _id.line,
                                           },
@@ -178,7 +178,7 @@ class CassetteStatsScreen extends StatelessWidget {
                                     width: 9,
                                     height: 9,
                                     decoration: BoxDecoration(
-                                      color: _id.accent.withValues(alpha: a),
+                                      color: _id.accent.withOpacity(a),
                                       borderRadius: BorderRadius.circular(2),
                                     ),
                                   ),
@@ -345,7 +345,7 @@ class CassetteRingtoneScreen extends StatelessWidget {
                                       // 3:51 song starts 18% in, ends 28% in
                                       color: (i >= 6 && i <= 9)
                                           ? _id.accentAlt
-                                          : _id.muted.withValues(alpha: 0.45),
+                                          : _id.muted.withOpacity(0.45),
                                     ),
                                   ),
                                   if (i < 33) const SizedBox(width: 2),
@@ -574,7 +574,7 @@ class CassetteFromImageScreen extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(4),
                                   border: Border.all(
-                                      color: _id.accent.withValues(alpha: 0.6),
+                                      color: _id.accent.withOpacity(0.6),
                                       width: _id.borderWidth),
                                 ),
                                 child: Center(

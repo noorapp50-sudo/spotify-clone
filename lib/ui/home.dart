@@ -5,6 +5,7 @@ import '../app_scope.dart';
 import '../data/library_store.dart';
 import '../data/music_api.dart';
 import '../models.dart';
+import 'cover.dart';
 import 'kit.dart';
 import 'more.dart';
 

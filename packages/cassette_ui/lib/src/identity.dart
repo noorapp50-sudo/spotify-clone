@@ -113,7 +113,7 @@ class Identity {
         if (hardShadow && shadow)
           BoxShadow(color: shadowOffset == Offset.zero ? line : line, offset: shadowOffset, blurRadius: 0)
         else if (!outlineOnly && shadow)
-          BoxShadow(color: Colors.black.withValues(alpha: 0.35), offset: const Offset(0, 6), blurRadius: 16),
+          BoxShadow(color: Colors.black.withOpacity(0.35), offset: const Offset(0, 6), blurRadius: 16),
       ],
     );
   }

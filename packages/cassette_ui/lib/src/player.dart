@@ -276,7 +276,7 @@ class _WaveScrub extends CustomPainter {
     canvas.drawRRect(
       RRect.fromRectAndRadius(
           Rect.fromLTRB(bandLeft, cy - 20, bandRight, cy + 16), const Radius.circular(3)),
-      Paint()..color = id.accentAlt.withValues(alpha: 0.12),
+      Paint()..color = id.accentAlt.withOpacity(0.12),
     );
 
     for (int i = 0; i < bars; i++) {
@@ -289,8 +289,8 @@ class _WaveScrub extends CustomPainter {
             Rect.fromLTWH(x - step * 0.28, cy - h / 2, step * 0.56, h), const Radius.circular(1.4)),
         Paint()
           ..color = inChorus
-              ? id.accentAlt.withValues(alpha: played ? 1 : 0.55)
-              : (played ? id.accent : id.muted.withValues(alpha: 0.38)),
+              ? id.accentAlt.withOpacity(played ? 1 : 0.55)
+              : (played ? id.accent : id.muted.withOpacity(0.38)),
       );
     }
 
@@ -334,7 +334,7 @@ class _Barcode extends CustomPainter {
       final double w = _w[i];
       if (i.isEven) {
         canvas.drawRect(Rect.fromLTWH(x, 0, w, size.height),
-            Paint()..color = id.muted.withValues(alpha: 0.8));
+            Paint()..color = id.muted.withOpacity(0.8));
       }
       x += w + 1.2;
     }
@@ -370,7 +370,7 @@ class _Transport extends StatelessWidget {
               shape: BoxShape.circle,
               boxShadow: <BoxShadow>[
                 BoxShadow(
-                    color: id.accentAlt.withValues(alpha: 0.28),
+                    color: id.accentAlt.withOpacity(0.28),
                     offset: const Offset(0, 4),
                     blurRadius: 12),
               ],
@@ -530,7 +530,7 @@ class _Tools extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
             decoration: BoxDecoration(
-              color: id.accentAlt.withValues(alpha: 0.14),
+              color: id.accentAlt.withOpacity(0.14),
               borderRadius: BorderRadius.circular(id.radiusSmall),
             ),
             child: Text(value,

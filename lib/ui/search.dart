@@ -7,6 +7,7 @@ import '../app_scope.dart';
 import '../data/music_api.dart';
 import '../models.dart';
 import 'home.dart' show LivePlaylistScreen;
+import 'cover.dart';
 import 'kit.dart';
 import 'more.dart';
 

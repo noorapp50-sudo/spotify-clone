@@ -200,7 +200,7 @@ class _LyricLine extends StatelessWidget {
                   style: now
                       ? _id.display(23, color: _id.accentAlt, height: 1.15)
                       : _id.body(15,
-                          color: sung ? _id.muted.withValues(alpha: 0.55) : _id.text,
+                          color: sung ? _id.muted.withOpacity(0.55) : _id.text,
                           weight: now ? FontWeight.w700 : FontWeight.w400,
                           height: 1.3),
                 ),
@@ -293,7 +293,7 @@ class _Foot extends StatelessWidget {
               const SizedBox(width: 5),
               Text('٣:١٧', style: _id.mono(9, color: _id.muted)),
               const Spacer(),
-              Text('-٢:٠٥', style: _id.mono(8, color: _id.muted.withValues(alpha: 0.8))),
+              Text('-٢:٠٥', style: _id.mono(8, color: _id.muted.withOpacity(0.8))),
             ],
           ),
           const SizedBox(height: 8),
@@ -440,7 +440,7 @@ class _ShareCard extends StatelessWidget {
                         imageFilter: ui.ImageFilter.blur(sigmaX: 24, sigmaY: 24),
                         child: Image.asset('assets/covers/hamo3.jpg', fit: BoxFit.cover),
                       ),
-                      Container(color: _id.bg.withValues(alpha: 0.55)),
+                      Container(color: _id.bg.withOpacity(0.55)),
                       // and the artwork whole, square for square, so the title
                       // printed on it is never cut in half
                       Center(
@@ -466,7 +466,7 @@ class _ShareCard extends StatelessWidget {
                 top: 10,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
-                  color: _id.bg.withValues(alpha: 0.82),
+                  color: _id.bg.withOpacity(0.82),
                   child: Text('كاسيت', style: _id.display(11, color: _id.accentAlt, height: 1.0)),
                 ),
               ),
@@ -495,7 +495,7 @@ class _ShareCard extends StatelessWidget {
                       Container(
                         width: i.isEven ? 2.0 : 3.0,
                         height: 8 + ((i * 13) % 9).toDouble(),
-                        color: i < 9 ? _id.accentAlt : _id.muted.withValues(alpha: 0.5),
+                        color: i < 9 ? _id.accentAlt : _id.muted.withOpacity(0.5),
                       ),
                       const SizedBox(width: 2.5),
                     ],
@@ -524,7 +524,7 @@ class CassetteSleepSheet extends StatelessWidget {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Material(
-        color: _id.bg.withValues(alpha: 0.96),
+        color: _id.bg.withOpacity(0.96),
         child: SizedBox(
           width: 360,
           height: screenHeight,
@@ -547,7 +547,7 @@ class CassetteSleepSheet extends StatelessWidget {
                       width: 36,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: _id.muted.withValues(alpha: 0.5),
+                        color: _id.muted.withOpacity(0.5),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -693,7 +693,7 @@ class CassetteAskScreen extends StatelessWidget {
                         Text('فهمت من كلامك', style: _id.label(9, color: _id.muted)),
                         const Spacer(),
                         Text('دوس على أي واحدة تغيّرها',
-                            style: _id.body(8, color: _id.muted.withValues(alpha: 0.8))),
+                            style: _id.body(8, color: _id.muted.withOpacity(0.8))),
                       ],
                     ),
                   ),
@@ -870,7 +870,7 @@ class CassetteGuessScreen extends StatelessWidget {
                                 height: 10 + ((i * 17) % 22).toDouble(),
                                 color: i < 10
                                     ? _id.accentAlt
-                                    : _id.muted.withValues(alpha: 0.45),
+                                    : _id.muted.withOpacity(0.45),
                               ),
                               const SizedBox(width: 3),
                             ],

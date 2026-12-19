@@ -170,7 +170,7 @@ class IdTrackRow extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                       decoration: BoxDecoration(
-                        color: id.accentAlt.withValues(alpha: 0.16),
+                        color: id.accentAlt.withOpacity(0.16),
                         borderRadius: BorderRadius.circular(3),
                       ),
                       child: Text(Ar.oneVersion,
@@ -408,7 +408,7 @@ class _MiniWave extends CustomPainter {
           RRect.fromRectAndRadius(
               Rect.fromLTWH(step * i, size.height / 2 - h / 2, step * 0.5, h),
               const Radius.circular(1)),
-          Paint()..color = color.withValues(alpha: 0.75));
+          Paint()..color = color.withOpacity(0.75));
     }
   }
 
@@ -507,7 +507,7 @@ class IdNavBar extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                   decoration: BoxDecoration(
-                    color: active ? id.accent.withValues(alpha: id.outlineOnly ? 0.0 : 0.14) : Colors.transparent,
+                    color: active ? id.accent.withOpacity(id.outlineOnly ? 0.0 : 0.14) : Colors.transparent,
                     borderRadius: BorderRadius.circular(id.radiusSmall),
                     border: Border.all(
                         color: active && id.outlineOnly ? id.accent : Colors.transparent,
@@ -779,14 +779,14 @@ class _CoverPainter extends CustomPainter {
     // reels
     final double r = body.height * 0.20;
     for (final double dx in <double>[-body.width * 0.20, body.width * 0.20]) {
-      fill.color = ink.withValues(alpha: 0.9);
+      fill.color = ink.withOpacity(0.9);
       canvas.drawCircle(Offset(dx, body.height * 0.02), r, fill);
       fill.color = hole;
       canvas.drawCircle(Offset(dx, body.height * 0.02), r * 0.45, fill);
     }
 
     // the bottom row: two holes and a label strip
-    fill.color = ink.withValues(alpha: 0.75);
+    fill.color = ink.withOpacity(0.75);
     for (final double dx in <double>[-body.width * 0.30, body.width * 0.30]) {
       canvas.drawCircle(Offset(dx, body.height * 0.42), w * 0.018, fill);
     }

@@ -269,7 +269,7 @@ class _PlaylistHero extends StatelessWidget {
               borderRadius: BorderRadius.circular(_id.radiusCard),
               border: Border.all(color: _id.line, width: _id.borderWidth),
               boxShadow: <BoxShadow>[
-                BoxShadow(color: _id.accent.withValues(alpha: 0.28), offset: const Offset(6, 6), blurRadius: 0),
+                BoxShadow(color: _id.accent.withOpacity(0.28), offset: const Offset(6, 6), blurRadius: 0),
               ],
             ),
             child: ClipRRect(
@@ -447,9 +447,9 @@ class _ArtistHero extends StatelessWidget {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: <Color>[
-                    _id.bg.withValues(alpha: 0.15),
-                    _id.bg.withValues(alpha: 0.55),
-                    _id.bg.withValues(alpha: 0.96),
+                    _id.bg.withOpacity(0.15),
+                    _id.bg.withOpacity(0.55),
+                    _id.bg.withOpacity(0.96),
                   ],
                   stops: const <double>[0.0, 0.55, 1.0],
                 ),

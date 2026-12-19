@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
 import '../data/library_store.dart';
+import 'cover.dart';
 import 'kit.dart';
 import 'more.dart';
 

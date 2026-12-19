@@ -177,7 +177,7 @@ class _PosterReel extends StatelessWidget {
             height: 420,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: id.accent.withValues(alpha: 0.75), width: 3),
+              border: Border.all(color: id.accent.withOpacity(0.75), width: 3),
             ),
           ),
         ),
@@ -189,7 +189,7 @@ class _PosterReel extends StatelessWidget {
             height: 240,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: id.accentAlt.withValues(alpha: 0.35), width: 2),
+              border: Border.all(color: id.accentAlt.withOpacity(0.35), width: 2),
             ),
           ),
         ),
@@ -554,7 +554,7 @@ class _Bar extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
             decoration: BoxDecoration(
-              color: id.accentAlt.withValues(alpha: 0.16),
+              color: id.accentAlt.withOpacity(0.16),
               borderRadius: BorderRadius.circular(4),
             ),
             // a ratio is laid out left to right even inside an Arabic line
@@ -601,7 +601,7 @@ class _Stage extends StatelessWidget {
                 borderRadius: BorderRadius.circular(id.radiusSmall + 2),
                 border: Border.all(color: id.line, width: id.borderWidth),
                 boxShadow: <BoxShadow>[
-                  BoxShadow(color: id.accent.withValues(alpha: 0.25), blurRadius: 18, offset: const Offset(0, 6)),
+                  BoxShadow(color: id.accent.withOpacity(0.25), blurRadius: 18, offset: const Offset(0, 6)),
                 ],
               ),
               child: ClipRRect(

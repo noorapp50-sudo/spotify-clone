@@ -263,7 +263,7 @@ class _TapeOfDay extends StatelessWidget {
                     color: id.accent,
                     shape: BoxShape.circle,
                     boxShadow: <BoxShadow>[
-                      BoxShadow(color: id.accentAlt.withValues(alpha: 0.30), offset: const Offset(0, 3), blurRadius: 10),
+                      BoxShadow(color: id.accentAlt.withOpacity(0.30), offset: const Offset(0, 3), blurRadius: 10),
                     ],
                   ),
                   child: Center(child: Glyph(G.play, size: 18, color: id.onAccent)),
@@ -320,7 +320,7 @@ class _TapeWindow extends CustomPainter {
     canvas.drawLine(left + Offset(r, 0), right - Offset(r, 0),
         Paint()
           ..strokeWidth = 2.4
-          ..color = id.accent.withValues(alpha: 0.55));
+          ..color = id.accent.withOpacity(0.55));
   }
 
   @override
@@ -403,7 +403,7 @@ class _FeatureGrid extends StatelessWidget {
             width: 24,
             height: 24,
             decoration: BoxDecoration(
-              color: id.accentAlt.withValues(alpha: 0.14),
+              color: id.accentAlt.withOpacity(0.14),
               borderRadius: BorderRadius.circular(6),
             ),
             child: Center(child: Glyph(t[2] as G, size: 12, color: id.accentAlt)),

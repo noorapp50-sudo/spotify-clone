@@ -6,6 +6,7 @@ import '../audio/player_controller.dart';
 import '../audio/player_handler.dart' show RepeatMode;
 import '../models.dart';
 import 'embed_host.dart';
+import 'cover.dart';
 import 'kit.dart';
 import 'queue.dart';
 

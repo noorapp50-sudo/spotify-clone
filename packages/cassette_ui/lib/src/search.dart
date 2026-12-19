@@ -106,7 +106,7 @@ class _Field extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: id.accentAlt.withValues(alpha: 0.16),
+                  color: id.accentAlt.withOpacity(0.16),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Text('حمو',
@@ -284,7 +284,7 @@ class _Lists extends StatelessWidget {
             width: 26,
             height: 26,
             decoration: BoxDecoration(
-              color: dot.withValues(alpha: 0.16),
+              color: dot.withOpacity(0.16),
               borderRadius: BorderRadius.circular(id.radiusSmall),
             ),
             child: Center(child: Glyph(G.eq, size: 12, color: dot)),
@@ -476,7 +476,7 @@ class _Ways extends StatelessWidget {
                     width: 30,
                     height: 30,
                     decoration: BoxDecoration(
-                      color: id.accent.withValues(alpha: 0.14),
+                      color: id.accent.withOpacity(0.14),
                       borderRadius: BorderRadius.circular(id.radiusSmall),
                     ),
                     child: Center(child: Glyph(r[2] as G, size: 13, color: id.accent)),

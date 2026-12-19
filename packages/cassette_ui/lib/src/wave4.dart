@@ -370,7 +370,7 @@ class _TasteTile extends StatelessWidget {
                 bottom: 0,
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
-                  color: _id.bg.withValues(alpha: 0.94),
+                  color: _id.bg.withOpacity(0.94),
                   child: Text(name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

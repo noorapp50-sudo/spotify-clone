@@ -5,7 +5,7 @@ export 'src/components.dart';
 export 'src/home.dart';
 export 'src/identity.dart';
 export 'src/library.dart';
-export 'src/main.dart';
+export 'src/main.dart' hide CassetteMark;
 export 'src/mark.dart';
 export 'src/player.dart';
 export 'src/reels.dart';

@@ -298,7 +298,7 @@ class _Lists extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                   decoration: BoxDecoration(
-                    color: id.accentAlt.withValues(alpha: 0.16),
+                    color: id.accentAlt.withOpacity(0.16),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(badge,
