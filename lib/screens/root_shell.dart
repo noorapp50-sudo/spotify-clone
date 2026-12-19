@@ -61,8 +61,9 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
       _lastTrackId = track.id;
       _library?.addRecent(track);
       // The player only makes sound while it is on screen, so a new track
-      // takes the person there.
-      _openPlayer();
+      // takes the person there. Pushing has to wait for the frame to end: a
+      // track can arrive while the shell is still building.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openPlayer());
     }
   }
 
