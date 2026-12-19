@@ -75,12 +75,14 @@ class SpotifyCloneApp extends StatelessWidget {
           textDirection: TextDirection.rtl,
           child: Stack(
             children: <Widget>[
-              if (child != null) child,
-              Positioned(
-                left: 0,
-                top: 0,
-                child: EmbedHost(player: audioHandler.embed),
+              // Behind every screen and covered by it: the web view needs a
+              // real size on screen to be allowed to play sound.
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: EmbedHost(player: audioHandler.embed),
+                ),
               ),
+              if (child != null) child,
             ],
           ),
         ),

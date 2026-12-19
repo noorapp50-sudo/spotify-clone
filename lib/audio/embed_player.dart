@@ -224,7 +224,12 @@ window.addEventListener('message', function (e) {
     }
   }
 });
-setTimeout(function () { post({event:'listening', id: 1}); }, 1200);
+var tries = 0;
+var kick = setInterval(function () {
+  if (tries++ > 12) { clearInterval(kick); return; }
+  post({event:'listening', id: 1});
+  post({event:'command', func:'playVideo', args:''});
+}, 1500);
 </script>
 </body></html>
 ''';
