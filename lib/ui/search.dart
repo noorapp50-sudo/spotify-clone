@@ -102,6 +102,9 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
               ),
               _field(id, results),
               _modes(id),
+              const SizedBox(height: 12),
+              IdSectionHeader(id, 'اطلب قائمة بالعربي', number: '٠١'),
+              _askCard(id),
               const SizedBox(height: 10),
               Expanded(child: _body(id, scope, results)),
             ],
@@ -159,6 +162,45 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
               const Spacer(),
               Text('${Kit.count(count)} نتايج',
                   style: id.label(8.5, color: id.accentAlt)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Natural-language playlist request, as the design frames it.
+  Widget _askCard(Identity id) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.fromLTRB(11, 10, 11, 11),
+      decoration: id.card(fill: id.surfaceAlt, shadow: false),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Glyph(G.spark, size: 13, color: id.accentAlt),
+              const SizedBox(width: 6),
+              Text('«حاجات هادية للطريق الصبح»',
+                  style: id.display(15, height: 1.3, color: id.text)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text('بتفهم الكلام العادي: مزاج، وقت، مكان، أو حتى «زي اللي فات»',
+              style: id.body(8.5, color: id.muted, height: 1.3)),
+          const SizedBox(height: 9),
+          Row(
+            children: <Widget>[
+              GestureDetector(
+                onTap: () {
+                  _controller.text = 'حاجات هادية للطريق الصبح';
+                  _onChanged(_controller.text);
+                },
+                child: IdButton(id, 'اعملها', icon: G.spark),
+              ),
+              const Spacer(),
+              Text('بالكتالوج كله', style: id.label(8.5, color: id.muted)),
             ],
           ),
         ],
