@@ -198,7 +198,7 @@ class EmbedPlayer {
 <!doctype html><html><head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;background:#000;height:100%;overflow:hidden}
-iframe{border:0;width:100%;height:100%}</style>
+iframe{border:0;width:200px;height:112px}</style>
 </head><body>
 <iframe id="f" src="$src" allow="autoplay; encrypted-media" allowfullscreen></iframe>
 <script>
@@ -224,12 +224,7 @@ window.addEventListener('message', function (e) {
     }
   }
 });
-var tries = 0;
-var kick = setInterval(function () {
-  if (tries++ > 12) { clearInterval(kick); return; }
-  post({event:'listening', id: 1});
-  post({event:'command', func:'playVideo', args:''});
-}, 1500);
+setTimeout(function () { post({event:'listening', id: 1}); }, 2000);
 </script>
 </body></html>
 ''';
