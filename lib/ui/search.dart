@@ -100,8 +100,9 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
                       style: id.display(17), textAlign: TextAlign.center),
                 ),
               ),
-              _field(id),
-              const SizedBox(height: 8),
+              _field(id, results),
+              _modes(id),
+              const SizedBox(height: 10),
               Expanded(child: _body(id, scope, results)),
             ],
           ),
@@ -110,46 +111,115 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
     );
   }
 
-  Widget _field(Identity id) {
+  Widget _field(Identity id, SearchResults? results) {
+    final int count = results?.tracks.length ?? 0;
     return Container(
-      height: 40,
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        color: id.surface,
-        borderRadius: BorderRadius.circular(id.radiusSmall),
-        border: Border.all(color: id.line, width: id.borderWidth),
-      ),
-      child: Row(
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      decoration: id.card(fill: id.surfaceAlt, shadow: false),
+      child: Column(
         children: <Widget>[
-          Glyph(G.search, size: 15, color: id.accent),
-          const SizedBox(width: 8),
-          Expanded(
-            child: TextField(
-              controller: _controller,
-              onChanged: _onChanged,
-              textInputAction: TextInputAction.search,
-              style: id.body(13, color: id.text),
-              cursorColor: id.accent,
-              decoration: InputDecoration(
-                isDense: true,
-                border: InputBorder.none,
-                hintText: 'دوّر على أغنية أو مطرب أو قائمة',
-                hintStyle: id.body(12, color: id.muted),
+          Row(
+            children: <Widget>[
+              Glyph(G.search, size: 15, color: id.accent),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TextField(
+                  controller: _controller,
+                  onChanged: _onChanged,
+                  textInputAction: TextInputAction.search,
+                  style:
+                      id.body(13, weight: FontWeight.w700, color: id.text),
+                  cursorColor: id.accent,
+                  decoration: InputDecoration(
+                    isDense: true,
+                    border: InputBorder.none,
+                    hintText: 'اكتب اسم أغنية أو مطرب',
+                    hintStyle: id.body(12, color: id.muted),
+                  ),
+                ),
               ),
-            ),
+              if (_query.isNotEmpty)
+                GestureDetector(
+                  onTap: () {
+                    _controller.clear();
+                    _onChanged('');
+                  },
+                  child: Text('مسح', style: id.body(9, color: id.accent)),
+                ),
+              const SizedBox(width: 8),
+              Glyph(G.mic, size: 15, color: id.muted),
+            ],
           ),
-          const SizedBox(width: 8),
-          Glyph(G.mic, size: 15, color: id.muted),
-          if (_query.isNotEmpty)
-            GestureDetector(
-              onTap: () {
-                _controller.clear();
-                _onChanged('');
-              },
-              child: Text('مسح', style: id.body(10, color: id.accent)),
-            ),
+          const SizedBox(height: 8),
+          Row(
+            children: <Widget>[
+              Text('عربي أو إنجليزي',
+                  style: id.body(8.5, color: id.muted, height: 1.2)),
+              const Spacer(),
+              Text('${Kit.count(count)} نتايج',
+                  style: id.label(8.5, color: id.accentAlt)),
+            ],
+          ),
         ],
+      ),
+    );
+  }
+
+  /// The four ways the design offers to look for a song. Only the first one
+  /// searches today; the others say so when tapped.
+  Widget _modes(Identity id) {
+    const List<List<Object>> modes = <List<Object>>[
+      <Object>['أغنية', G.search, true],
+      <Object>['دوّر بسطر من الكلمات', G.text, false],
+      <Object>['قائمة من صورة', G.grid, false],
+      <Object>['اتكلم', G.mic, false],
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: <Widget>[
+            for (final List<Object> m in modes)
+              Padding(
+                padding: const EdgeInsets.only(left: 6),
+                child: GestureDetector(
+                  onTap: () {
+                    if (m[2] as bool) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                          content: Text('${m[0]} مش متاح لسه.',
+                              style: id.body(12))),
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 9, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: (m[2] as bool) ? id.accent : Colors.transparent,
+                      borderRadius: BorderRadius.circular(id.radiusSmall + 3),
+                      border: Border.all(
+                          color: (m[2] as bool) ? id.accent : id.line,
+                          width: id.borderWidth),
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        Glyph(m[1] as G,
+                            size: 10,
+                            color: (m[2] as bool) ? id.onAccent : id.muted),
+                        const SizedBox(width: 4),
+                        Text(m[0] as String,
+                            style: id.body(9,
+                                color: (m[2] as bool) ? id.onAccent : id.text,
+                                weight: FontWeight.w700)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -178,9 +248,9 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
       padding: const EdgeInsets.only(bottom: 16),
       children: <Widget>[
         if (results.tracks.isNotEmpty) ...<Widget>[
-          IdSectionHeader(id, 'أغاني',
+          IdSectionHeader(id, 'نتايج',
               number: '٠١',
-              trailing: '${Kit.count(results.tracks.length)} نتيجة'),
+              trailing: '${Kit.count(results.tracks.length)} أغاني'),
           for (int i = 0; i < results.tracks.length; i++)
             GestureDetector(
               onTap: () =>

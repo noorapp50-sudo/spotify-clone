@@ -81,14 +81,69 @@ class LivePlayerScreen extends StatelessWidget {
                 ),
                 PlaybackNotice(player: player),
                 const Spacer(),
+                // The design's sleeve: a card with the cover inset 8, the
+                // «الجانب أ» chip over it, and the year and barcode under it.
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
-                  child: AspectRatio(
-                    aspectRatio: 1,
-                    child: EmbedSurface(player: scope.player.handler.embed),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                  child: Container(
+                    decoration: id.card(fill: id.surfaceAlt),
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      children: <Widget>[
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(id.radiusSmall),
+                          child: Stack(
+                            children: <Widget>[
+                              SizedBox(
+                                height: 208,
+                                width: double.infinity,
+                                child: EmbedSurface(
+                                    player: scope.player.handler.embed),
+                              ),
+                              Positioned(
+                                top: 8,
+                                right: 8,
+                                child: Transform.rotate(
+                                  angle: -0.05,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 7, vertical: 3),
+                                    decoration: BoxDecoration(
+                                      color: id.accentAlt,
+                                      borderRadius: BorderRadius.circular(4),
+                                      boxShadow: <BoxShadow>[
+                                        BoxShadow(
+                                            color: id.accent,
+                                            offset: const Offset(2.5, 2.5)),
+                                      ],
+                                    ),
+                                    child: Text('الجانب أ',
+                                        style: id.body(8.5,
+                                            color: id.bg,
+                                            weight: FontWeight.w700)),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          children: <Widget>[
+                            Text(
+                                '${track.artistName} · ${Kit.count(DateTime.now().year)}',
+                                style: id.label(8.5, color: id.muted)),
+                            const Spacer(),
+                            Text(
+                                '${Kit.duration(player.position.inMilliseconds)} / ${Kit.duration(player.duration.inMilliseconds)}',
+                                style: id.mono(9.5, color: id.muted)),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 14),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24),
                   child: Row(
@@ -100,7 +155,7 @@ class LivePlayerScreen extends StatelessWidget {
                             Text(track.title,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
-                                style: id.display(20)),
+                                style: id.display(26, height: 1.28)),
                             const SizedBox(height: 2),
                             Text(track.artistName,
                                 maxLines: 1,

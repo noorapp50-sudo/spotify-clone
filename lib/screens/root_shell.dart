@@ -11,6 +11,7 @@ import '../ui/home.dart';
 import '../ui/library.dart';
 import '../ui/player.dart';
 import '../ui/search.dart';
+import '../ui/together.dart';
 
 class RootShell extends StatefulWidget {
   const RootShell({super.key, this.initialIndex = 0});
@@ -101,6 +102,7 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
                   CassetteHomeScreen(onOpenSearch: () => setState(() => _index = 1)),
                   const LiveSearchScreen(),
                   const CassetteLibraryLiveScreen(),
+                  const TogetherScreen(),
                 ],
               ),
             ),
@@ -143,7 +145,7 @@ class _BottomNav extends StatelessWidget {
           Positioned.fill(
             child: Row(
               children: <Widget>[
-                for (int i = 0; i < 3; i++)
+                for (int i = 0; i < 4; i++)
                   Expanded(
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
