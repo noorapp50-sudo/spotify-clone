@@ -9,6 +9,10 @@ on:
         description: 'Publish this build as a release (only for the final version)'
         type: boolean
         default: false
+      abi:
+        description: 'Build for one ABI only (arm64 keeps the APK small)'
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -53,7 +57,12 @@ jobs:
         run: flutter test
 
       - name: Build release APK
-        run: flutter build apk --release
+        run: |
+          if [ "${{ inputs.abi }}" = "arm64" ]; then
+            flutter build apk --release --target-platform android-arm64
+          else
+            flutter build apk --release
+          fi
 
       - name: Short commit
         id: commit
