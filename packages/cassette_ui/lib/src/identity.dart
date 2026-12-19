@@ -94,6 +94,9 @@ class Identity {
   TextStyle mono(double size, {Color? color, FontWeight weight = FontWeight.w500}) =>
       TextStyle(
           fontFamily: monoFont,
+          // JetBrains Mono has no Arabic-Indic glyphs: digits fall back to the
+          // body face so ٠-٩ always render, while Latin islands stay mono.
+          fontFamilyFallback: <String>[bodyFont],
           fontSize: size,
           color: color ?? muted,
           fontWeight: weight,
@@ -110,7 +113,7 @@ class Identity {
         if (hardShadow && shadow)
           BoxShadow(color: shadowOffset == Offset.zero ? line : line, offset: shadowOffset, blurRadius: 0)
         else if (!outlineOnly && shadow)
-          BoxShadow(color: Colors.black.withOpacity(0.35), offset: const Offset(0, 6), blurRadius: 16),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.35), offset: const Offset(0, 6), blurRadius: 16),
       ],
     );
   }
@@ -207,3 +210,16 @@ const Identity kNabd = Identity(
 );
 
 const List<Identity> kIdentities = <Identity>[kCassette, kTarab, kNabd];
+
+/// Arabic-Indic digits, everywhere: no screen may print a Latin numeral.
+String arabicDigits(Object? v) {
+  const String latin = '0123456789';
+  const String arabic = '٠١٢٣٤٥٦٧٨٩';
+  final String raw = v?.toString() ?? '';
+  final StringBuffer out = StringBuffer();
+  for (final String ch in raw.split('')) {
+    final int i = latin.indexOf(ch);
+    out.write(i < 0 ? ch : arabic[i]);
+  }
+  return out.toString();
+}

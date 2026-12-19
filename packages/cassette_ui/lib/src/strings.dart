@@ -98,8 +98,6 @@ class Ar {
   static const String queue = 'قائمة التشغيل';
   static const String nowPlaying = 'بيشتغل دلوقتي';
   static const String oneVersion = 'نسخة واحدة';
-  static const String preview30 = '٣٠ ثانية';
-  static const String preview30Hint = 'المتاح من الأغنية دي ٣٠ ثانية بس، مش الأغنية كاملة.';
   static const String oneVersionHint = 'شيلنا النسخ المكررة، دي أحسن نسخة.';
   static const String speed = 'السرعة';
   static const String volumeLevel = 'تسوية الصوت';
