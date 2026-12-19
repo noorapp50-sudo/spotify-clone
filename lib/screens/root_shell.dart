@@ -97,10 +97,10 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
             Expanded(
               child: IndexedStack(
                 index: _index,
-                children: const <Widget>[
-                  CassetteHomeScreen(),
-                  LiveSearchScreen(),
-                  CassetteLibraryLiveScreen(),
+                children: <Widget>[
+                  CassetteHomeScreen(onOpenSearch: () => setState(() => _index = 1)),
+                  const LiveSearchScreen(),
+                  const CassetteLibraryLiveScreen(),
                 ],
               ),
             ),

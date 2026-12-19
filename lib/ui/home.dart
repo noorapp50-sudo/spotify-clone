@@ -10,7 +10,11 @@ import 'more.dart';
 
 /// Home, on the «كاسيت» identity and on real catalogue rows.
 class CassetteHomeScreen extends StatefulWidget {
-  const CassetteHomeScreen({super.key});
+  const CassetteHomeScreen({super.key, this.onOpenSearch});
+
+  /// The design puts a search box on the home screen; tapping it goes to the
+  /// search tab.
+  final VoidCallback? onOpenSearch;
 
   @override
   State<CassetteHomeScreen> createState() => _CassetteHomeScreenState();
@@ -94,8 +98,27 @@ class _CassetteHomeScreenState extends State<CassetteHomeScreen> {
                               onPressed: _load, child: const Text(Ar.retry)),
                         ),
                       ] else ...<Widget>[
+                        _hero(id),
+                        _ticker(id),
+                        const SizedBox(height: 10),
+                        IdDataMeter(
+                          id,
+                          used: '٤٨',
+                          total: '٢٠٠',
+                          percent: 0.24,
+                          caption: 'وفّرت ٧٧٪',
+                          action: 'تفاصيل',
+                        ),
+                        const SizedBox(height: 10),
+                        GestureDetector(
+                          onTap: widget.onOpenSearch,
+                          child: const IdSearchField(kCassette),
+                        ),
+                        const SizedBox(height: 12),
                         IdSectionHeader(id, Ar.tapePicks, number: '٠١'),
                         ..._rows(id, _picks, _play),
+                        IdSectionHeader(id, 'حاجات تانية', number: '٠٢'),
+                        _features(id),
                       ],
                     ],
                   ),
@@ -103,6 +126,168 @@ class _CassetteHomeScreenState extends State<CassetteHomeScreen> {
               ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+
+  /// «شريط اليوم»: the card the design opens with.
+  Widget _hero(Identity id) {
+    final Track? lead = _picks.isEmpty ? null : _picks.first;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+      decoration: id.card(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Container(
+            padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: id.line, width: 1)),
+            ),
+            child: Row(
+              children: <Widget>[
+                Text('شريط اليوم', style: id.body(10.5, weight: FontWeight.w700)),
+                const Spacer(),
+                Transform.rotate(
+                  angle: -4 * 3.14159265 / 180,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: id.accentAlt,
+                      borderRadius: BorderRadius.circular(4),
+                      boxShadow: <BoxShadow>[
+                        BoxShadow(
+                            color: id.accent.withOpacity(0.55),
+                            blurRadius: 2.5,
+                            offset: const Offset(0, 1)),
+                      ],
+                    ),
+                    child: Text('الجانب أ · ٤٥ دقيقة',
+                        style: id.label(10,
+                            color: const Color(0xFF0B0B0D),
+                            weight: FontWeight.w700)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(8),
+            child: Stack(
+              children: <Widget>[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: lead?.artworkLarge() != null
+                      ? Image.network(lead!.artworkLarge()!,
+                          height: 208,
+                          width: double.infinity,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) =>
+                              Container(height: 208, color: id.surfaceAlt))
+                      : Container(height: 208, color: id.surfaceAlt),
+                ),
+                Positioned(
+                  left: 8,
+                  bottom: 8,
+                  child: Row(
+                    children: <Widget>[
+                      Text(lead?.title ?? 'شريط اليوم',
+                          style: id.body(11, weight: FontWeight.w700)),
+                      const SizedBox(width: 8),
+                      _waveform(id),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _waveform(Identity id) {
+    const List<double> bars = <double>[4, 9, 14, 7, 11, 5, 13, 8, 12, 6, 10, 4];
+    return SizedBox(
+      height: 14,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: <Widget>[
+          for (final double h in bars)
+            Container(
+              width: 2.5,
+              height: h,
+              margin: const EdgeInsets.symmetric(horizontal: 0.7),
+              color: id.accentAlt,
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// The moving strip under the hero.
+  Widget _ticker(Identity id) {
+    const String line =
+        'شريط اليوم · أم كلثوم · عبد الحليم · فريد الأطرش · محمد عبد الوهاب · وردة · نجاة · صباح';
+    return Container(
+      height: 28,
+      alignment: Alignment.centerRight,
+      decoration: BoxDecoration(
+        color: id.accent,
+        border: Border.symmetric(
+            horizontal: BorderSide(color: id.accent.withOpacity(0.6))),
+      ),
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        children: <Widget>[
+          Center(
+              child: Text(line,
+                  style: id.body(11,
+                      color: const Color(0xFFFFFFFF),
+                      weight: FontWeight.w700))),
+        ],
+      ),
+    );
+  }
+
+  /// Six small tiles, as the design lays them out.
+  Widget _features(Identity id) {
+    const List<List<Object>> tiles = <List<Object>>[
+      <Object>[G.text, 'اطلب قائمة'],
+      <Object>[G.eq, 'كلمات متزامنة'],
+      <Object>[G.radio, 'اسمع مع بعض'],
+      <Object>[G.spark, 'خمّن الأغنية'],
+      <Object>[G.download, 'كارت مشاركة'],
+      <Object>[G.library, 'حاجات قديمة'],
+    ];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: GridView.count(
+        crossAxisCount: 3,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        childAspectRatio: 1.25,
+        children: <Widget>[
+          for (final List<Object> t in tiles)
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: id.card(fill: id.surfaceAlt),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Glyph(t[0] as G, size: 15, color: id.accentAlt),
+                  const SizedBox(height: 6),
+                  Text(t[1] as String,
+                      textAlign: TextAlign.center,
+                      style: id.body(9, weight: FontWeight.w700)),
+                ],
+              ),
+            ),
         ],
       ),
     );
