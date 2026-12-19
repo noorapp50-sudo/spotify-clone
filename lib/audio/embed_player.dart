@@ -201,40 +201,37 @@ class EmbedPlayer {
   set onEnded(void Function()? callback) => _ended = callback;
 
   String _page(String videoId) {
-    final String src = 'https://www.youtube.com/embed/$videoId'
-        '?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1'
-        '&origin=https%3A%2F%2Fcassette.app';
     return '''
 <!doctype html><html><head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;background:#000;height:100%;overflow:hidden}
-iframe{border:0;width:100%;height:100%}</style>
+#p{width:100%;height:100%}</style>
 </head><body>
-<iframe id="f" src="$src" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+<div id="p"></div>
+<script src="https://www.youtube.com/iframe_api"></script>
 <script>
-var f = document.getElementById('f');
+var player = null;
 function send(o){ try { window.flutter_inappwebview.callHandler('yt', JSON.stringify(o)); } catch (e) {} }
-function post(o){ try { f.contentWindow.postMessage(JSON.stringify(o), '*'); } catch (e) {} }
-function cPlay(){ post({event:'command', func:'playVideo', args:''}); }
-function cPause(){ post({event:'command', func:'pauseVideo', args:''}); }
-function cStop(){ post({event:'command', func:'stopVideo', args:''}); }
-function cSeek(s){ post({event:'command', func:'seekTo', args:[s, true]}); }
-send({e:'log', m:'script ready'});
-var seen = {};
-window.addEventListener('message', function (e) {
-  var d;
-  try { d = JSON.parse(e.data); } catch (err) { return; }
-  if (d.event && !seen[d.event]) { seen[d.event] = 1; console.log('yt event ' + d.event); }
-  if (d.event === 'onReady') { send({e:'ready'}); }
-  if (d.event === 'onStateChange') { send({e:'state', v: d.info}); }
-  if (d.event === 'infoDelivery' && d.info) {
-    if (d.info.currentTime !== undefined) { send({e:'time', t: d.info.currentTime, d: d.info.duration || 0}); }
-    if (d.info.playerState !== undefined) {
-      send({e:'state', v: d.info.playerState});
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player('p', {
+    videoId: '$videoId',
+    playerVars: {autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1,
+                 origin: 'https://cassette.app'},
+    events: {
+      onReady: function (e) { send({e:'ready'}); try { e.target.playVideo(); } catch (err) {} },
+      onStateChange: function (e) { send({e:'state', v: e.data}); },
+      onError: function (e) { send({e:'error', code: e.data}); }
     }
-  }
-});
-setTimeout(function () { post({event:'listening', id: 1}); }, 2000);
+  });
+}
+function cPlay(){ if (player && player.playVideo) player.playVideo(); }
+function cPause(){ if (player && player.pauseVideo) player.pauseVideo(); }
+function cSeek(s){ if (player && player.seekTo) player.seekTo(s, true); }
+function cStop(){ if (player && player.stopVideo) player.stopVideo(); }
+setInterval(function () {
+  if (!player || !player.getCurrentTime) return;
+  send({e:'time', t: player.getCurrentTime() || 0, d: player.getDuration() || 0});
+}, 1000);
 </script>
 </body></html>
 ''';
