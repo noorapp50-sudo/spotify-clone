@@ -76,11 +76,12 @@ class EmbedPlayer {
   }
 
   /// A track that cannot play on this network shows a blank player and no
-  /// sound. Give it eight seconds, then say so instead of leaving a dead box.
+  /// sound. The player can take a while on a cold start, so give it twenty
+  /// seconds before saying so.
   Future<void> _watchStart() async {
-    await Future<void>.delayed(const Duration(seconds: 8));
+    await Future<void>.delayed(const Duration(seconds: 20));
     if (!_wantPlaying || playing.value || failure.value != null) return;
-    print('[embed] no sound after 8s for $_videoId');
+    print('[embed] no sound after 20s for $_videoId');
     failure.value = unavailable;
     playing.value = false;
     _bump();
