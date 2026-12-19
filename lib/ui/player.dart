@@ -213,7 +213,7 @@ class LivePlayerScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 _controls(id, player),
-                _quickActions(id, player),
+                _quickActions(context, id, player),
                 const SizedBox(height: 18),
               ],
             );
@@ -352,7 +352,7 @@ class LivePlayerScreen extends StatelessWidget {
   }
 
   /// The five quick actions the design puts under the transport.
-  Widget _quickActions(Identity id, PlayerController player) {
+  Widget _quickActions(BuildContext context, Identity id, PlayerController player) {
     final List<List<Object>> acts = <List<Object>>[
       <Object>['الكلمات', G.text],
       <Object>['مؤقت النوم', G.moon],
