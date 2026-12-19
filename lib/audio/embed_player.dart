@@ -76,7 +76,7 @@ class EmbedPlayer {
         baseUrl: WebUri('https://cassette.app/'),
       );
       print('[embed] loaded $videoId');
-      unawaited(_watchStart());
+      // Diagnostic: the watchdog stays off while the plain page is proven.
     } catch (error) {
       print('[embed] load failed: $error');
       failure.value = unavailable;
@@ -201,38 +201,13 @@ class EmbedPlayer {
   set onEnded(void Function()? callback) => _ended = callback;
 
   String _page(String videoId) {
+    // Copied literally from the probe app that played: one plain iframe with
+    // autoplay, no JavaScript of ours in the page at all.
     return '''
 <!doctype html><html><head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<style>html,body{margin:0;background:#000;height:100%;overflow:hidden}
-#p{width:100%;height:100%}</style>
-</head><body>
-<div id="p"></div>
-<script src="https://www.youtube.com/iframe_api"></script>
-<script>
-var player = null;
-function send(o){ try { window.flutter_inappwebview.callHandler('yt', JSON.stringify(o)); } catch (e) {} }
-function onYouTubeIframeAPIReady() {
-  player = new YT.Player('p', {
-    videoId: '$videoId',
-    playerVars: {autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1,
-                 origin: 'https://cassette.app'},
-    events: {
-      onReady: function (e) { send({e:'ready'}); try { e.target.playVideo(); } catch (err) {} },
-      onStateChange: function (e) { send({e:'state', v: e.data}); },
-      onError: function (e) { send({e:'error', code: e.data}); }
-    }
-  });
-}
-function cPlay(){ if (player && player.playVideo) player.playVideo(); }
-function cPause(){ if (player && player.pauseVideo) player.pauseVideo(); }
-function cSeek(s){ if (player && player.seekTo) player.seekTo(s, true); }
-function cStop(){ if (player && player.stopVideo) player.stopVideo(); }
-setInterval(function () {
-  if (!player || !player.getCurrentTime) return;
-  send({e:'time', t: player.getCurrentTime() || 0, d: player.getDuration() || 0});
-}, 1000);
-</script>
+<style>html,body{margin:0;background:#000;height:100%}iframe{border:0;width:100%;height:100%}</style></head><body>
+<iframe src="https://www.youtube.com/embed/$videoId?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1&origin=https%3A%2F%2Fcassette.app" allow="autoplay; encrypted-media" allowfullscreen></iframe>
 </body></html>
 ''';
   }
