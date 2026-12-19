@@ -9,7 +9,6 @@ import 'data/soundcloud_api.dart';
 import 'data/soundcloud_catalogue.dart';
 import 'screens/splash_screen.dart';
 import 'theme.dart';
-import 'ui/embed_host.dart';
 
 /// The handler owns the hidden embed; the widget tree needs it for the host.
 late final AppAudioHandler audioHandler;
@@ -75,13 +74,6 @@ class SpotifyCloneApp extends StatelessWidget {
           textDirection: TextDirection.rtl,
           child: Stack(
             children: <Widget>[
-              // Behind every screen and covered by it: the web view needs a
-              // real size on screen to be allowed to play sound.
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: EmbedHost(player: audioHandler.embed),
-                ),
-              ),
               if (child != null) child,
             ],
           ),

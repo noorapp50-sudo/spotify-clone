@@ -30,6 +30,14 @@ class EmbedPlayer {
   String? _videoId;
   bool _wantPlaying = false;
 
+  /// The player screen went away; the view is gone with it.
+  void detach() {
+    _web = null;
+    _wantPlaying = false;
+    playing.value = false;
+    _bump();
+  }
+
   void attach(InAppWebViewController controller) {
     _web = controller;
     controller.addJavaScriptHandler(
@@ -80,7 +88,8 @@ class EmbedPlayer {
   /// seconds before saying so.
   Future<void> _watchStart() async {
     await Future<void>.delayed(const Duration(seconds: 20));
-    if (!_wantPlaying || playing.value || failure.value != null) return;
+    if (_web == null || !_wantPlaying || playing.value) return;
+    if (failure.value != null) return;
     print('[embed] no sound after 20s for $_videoId');
     failure.value = unavailable;
     playing.value = false;
@@ -199,7 +208,7 @@ class EmbedPlayer {
 <!doctype html><html><head>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>html,body{margin:0;background:#000;height:100%;overflow:hidden}
-iframe{border:0;width:200px;height:112px}</style>
+iframe{border:0;width:100%;height:100%}</style>
 </head><body>
 <iframe id="f" src="$src" allow="autoplay; encrypted-media" allowfullscreen></iframe>
 <script>

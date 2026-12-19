@@ -5,6 +5,7 @@ import '../app_scope.dart';
 import '../audio/player_controller.dart';
 import '../audio/player_handler.dart' show RepeatMode;
 import '../models.dart';
+import 'embed_host.dart';
 import 'kit.dart';
 import 'queue.dart';
 
@@ -83,10 +84,7 @@ class LivePlayerScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 28),
                   child: AspectRatio(
                     aspectRatio: 1,
-                    child: idCover(track.artworkLarge() ?? '',
-                        width: double.infinity,
-                        height: double.infinity,
-                        radius: id.radiusCard),
+                    child: EmbedSurface(player: scope.player.handler.embed),
                   ),
                 ),
                 const SizedBox(height: 20),

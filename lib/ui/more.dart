@@ -89,12 +89,6 @@ class _LiveSettingsScreenState extends State<LiveSettingsScreen> {
                         ),
                       ),
                       IdSectionHeader(id, 'التشغيل', number: '٠٢'),
-                      _switch(
-                          id,
-                          'شغل في الخلفية',
-                          'يكمل لما تقفل الشاشة',
-                          library.backgroundPlayback,
-                          library.setBackgroundPlayback),
                       _switch(id, 'كمّل لوحدك', 'يجيب أغاني شبه اللي بتسمعه',
                           library.autoplay, library.setAutoplay),
                       _switch(id, 'توفير البيانات', 'صور أصغر',

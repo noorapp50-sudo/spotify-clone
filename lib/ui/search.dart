@@ -92,7 +92,8 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
           Column(
             children: <Widget>[
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                padding: EdgeInsets.fromLTRB(
+                    16, 12 + MediaQuery.of(context).padding.top, 16, 8),
                 child: Row(
                   children: <Widget>[
                     Text(Ar.search, style: id.display(22)),

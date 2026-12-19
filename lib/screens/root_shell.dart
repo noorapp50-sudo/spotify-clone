@@ -26,6 +26,7 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
   PlayerController? _player;
   LibraryStore? _library;
   int? _lastTrackId;
+  bool _playerOpen = false;
 
   @override
   void initState() {
@@ -56,19 +57,30 @@ class _RootShellState extends State<RootShell> with WidgetsBindingObserver {
     final PlayerController? player = _player;
     if (player == null) return;
     final track = player.current;
-    if (player.isPlaying && track != null && track.id != _lastTrackId) {
+    if (track != null && track.id != _lastTrackId) {
       _lastTrackId = track.id;
       _library?.addRecent(track);
+      // The player only makes sound while it is on screen, so a new track
+      // takes the person there.
+      _openPlayer();
     }
+  }
+
+  Future<void> _openPlayer() async {
+    if (_playerOpen || !mounted) return;
+    _playerOpen = true;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const LivePlayerScreen()),
+    );
+    _playerOpen = false;
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused) {
-      final LibraryStore? library = _library;
-      if (library != null && !library.backgroundPlayback) {
-        _player?.handler.pause();
-      }
+    // There is no background playback: leaving the app stops the sound.
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      _player?.handler.pause();
     }
   }
 
