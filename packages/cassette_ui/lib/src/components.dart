@@ -142,7 +142,17 @@ class IdTrackRow extends StatelessWidget {
           if (cover != null) ...<Widget>[
             ClipRRect(
               borderRadius: BorderRadius.circular(id.radiusSmall),
-              child: Image.asset(cover!, width: 38, height: 38, fit: BoxFit.cover),
+              // The design pack draws covers from bundled assets; the app's
+              // catalogue artwork arrives as a URL.
+              child: cover!.startsWith('http')
+                  ? Image.network(cover!,
+                      width: 38,
+                      height: 38,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                          width: 38, height: 38, color: id.surfaceAlt))
+                  : Image.asset(cover!,
+                      width: 38, height: 38, fit: BoxFit.cover),
             ),
             const SizedBox(width: 8),
           ] else ...<Widget>[
@@ -343,7 +353,14 @@ class IdMiniPlayer extends StatelessWidget {
         children: <Widget>[
           ClipRRect(
             borderRadius: BorderRadius.circular(id.radiusSmall),
-            child: Image.asset(cover, width: 36, height: 36, fit: BoxFit.cover),
+            child: cover.startsWith('http')
+                ? Image.network(cover,
+                    width: 36,
+                    height: 36,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                        width: 36, height: 36, color: id.surfaceAlt))
+                : Image.asset(cover, width: 36, height: 36, fit: BoxFit.cover),
           ),
           const SizedBox(width: 9),
           Expanded(

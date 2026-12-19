@@ -107,7 +107,7 @@ class _CassetteHomeScreenState extends State<CassetteHomeScreen> {
                           used: '٤٨',
                           total: '٢٠٠',
                           percent: 0.24,
-                          caption: 'وفّرت ٧٧٪',
+                          caption: 'وفّرت ‏٧٧٪',
                           action: 'تفاصيل',
                         ),
                         const SizedBox(height: 10),
@@ -376,7 +376,8 @@ class _BrandBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+      padding: EdgeInsets.fromLTRB(
+          16, 10 + MediaQuery.of(context).padding.top, 16, 8),
       child: Row(
         children: <Widget>[
           const CassetteMark(width: 34),
