@@ -117,7 +117,7 @@ class LivePlayerScreen extends StatelessWidget {
                                       color: id.muted.withOpacity(0.55),
                                       width: 0.7),
                                 ),
-                                child: Text(Ar.preview30,
+                                child: Text('٣٠ ثانية',
                                     style: id.body(9,
                                         color: id.text,
                                         weight: FontWeight.w700,

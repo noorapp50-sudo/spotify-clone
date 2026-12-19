@@ -186,10 +186,6 @@ class _LiveMiniPlayer extends StatelessWidget {
             time:
                 '${Kit.duration(done.round())} / ${Kit.duration(total.round())}',
             progress: total <= 0 ? 0 : (done / total).clamp(0.0, 1.0),
-            isPlaying: player.isPlaying,
-            onPlay: player.toggle,
-            onNext: player.next,
-            onPrevious: player.previous,
           ),
         );
       },

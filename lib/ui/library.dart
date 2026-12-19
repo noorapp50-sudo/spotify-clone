@@ -128,7 +128,6 @@ class _CassetteLibraryLiveScreenState extends State<CassetteLibraryLiveScreen> {
                                 active: scope.player.current?.id ==
                                     library.liked[i].id,
                                 cover: library.liked[i].artworkMedium(),
-preview: library.liked[i].previewOnly,
                               ),
                             ),
                         IdSectionHeader(id, 'قوائمي',
@@ -175,7 +174,6 @@ preview: library.liked[i].previewOnly,
                               active: scope.player.current?.id ==
                                   library.recent[i].id,
                               cover: library.recent[i].artworkMedium(),
-preview: library.recent[i].previewOnly,
                             ),
                           ),
                         const IdSectionHeader(id, 'نشاطك'),

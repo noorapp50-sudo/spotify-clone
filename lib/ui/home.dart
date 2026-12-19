@@ -311,7 +311,6 @@ class _CassetteHomeScreenState extends State<CassetteHomeScreen> {
             mb: Kit.megabytes(tracks[i].durationMs),
             active: tracks[i].id == currentId,
             cover: tracks[i].artworkMedium(),
-preview: tracks[i].previewOnly,
           ),
         ),
     ];
@@ -505,7 +504,6 @@ class _LivePlaylistScreenState extends State<LivePlaylistScreen> {
                                   active: scope.player.current?.id ==
                                       p.tracks[i].id,
                                   cover: p.tracks[i].artworkMedium(),
-preview: p.tracks[i].previewOnly,
                                 ),
                               ),
                           ],
