@@ -13,9 +13,12 @@ class EmbedHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Build-time switch for the test rig: 1x1 hidden in the real app, a small
+    // visible box when we need to see what the embed itself is showing.
+    const bool show = bool.fromEnvironment('EMBED_VISIBLE');
     return SizedBox(
-      width: 1,
-      height: 1,
+      width: show ? 240 : 1,
+      height: show ? 135 : 1,
       child: Opacity(
         opacity: 0.0,
         child: InAppWebView(
@@ -24,7 +27,6 @@ class EmbedHost extends StatelessWidget {
             allowsInlineMediaPlayback: true,
             javaScriptEnabled: true,
             useHybridComposition: true,
-            transparentBackground: true,
           ),
           onWebViewCreated: (InAppWebViewController controller) {
             player.attach(controller);

@@ -115,7 +115,8 @@ class EmbedPlayer {
     final InAppWebViewController? web = _web;
     if (web == null) return;
     try {
-      await web.evaluateJavascript(source: code);
+      final Object? out = await web.evaluateJavascript(source: code);
+      if (code.startsWith('cPlay')) print('[embed] js $code -> $out');
     } catch (error) {
       print('[embed] js failed: $error');
     }
@@ -183,7 +184,7 @@ class EmbedPlayer {
 
   String _page(String videoId) {
     final String src = 'https://www.youtube.com/embed/$videoId'
-        '?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1'
+        '?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1'
         '&origin=https%3A%2F%2Fcassette.app';
     return '''
 <!doctype html><html><head>
@@ -201,17 +202,33 @@ function cPause(){ post({event:'command', func:'pauseVideo', args:''}); }
 function cStop(){ post({event:'command', func:'stopVideo', args:''}); }
 function cSeek(s){ post({event:'command', func:'seekTo', args:[s, true]}); }
 send({e:'log', m:'script ready'});
+var tries = 0, unmuted = false, seen = {};
 window.addEventListener('message', function (e) {
   var d;
   try { d = JSON.parse(e.data); } catch (err) { return; }
+  if (d.event && !seen[d.event]) { seen[d.event] = 1; console.log('yt event ' + d.event); }
   if (d.event === 'onReady') { send({e:'ready'}); }
   if (d.event === 'onStateChange') { send({e:'state', v: d.info}); }
   if (d.event === 'infoDelivery' && d.info) {
     if (d.info.currentTime !== undefined) { send({e:'time', t: d.info.currentTime, d: d.info.duration || 0}); }
-    if (d.info.playerState !== undefined) { send({e:'state', v: d.info.playerState}); }
+    if (d.info.playerState !== undefined) {
+      send({e:'state', v: d.info.playerState});
+      if (d.info.playerState === 1 && !unmuted) {
+        unmuted = true;
+        post({event:'command', func:'unMute', args:''});
+        post({event:'command', func:'setVolume', args:[100]});
+        console.log('unmuted');
+      }
+    }
   }
 });
-setInterval(function () { post({event:'listening', id: 1}); }, 2000);
+post({event:'listening', id: 1});
+var kick = setInterval(function () {
+  if (unmuted || tries++ > 20) { clearInterval(kick); return; }
+  console.log('play attempt ' + tries);
+  post({event:'listening', id: 1});
+  post({event:'command', func:'playVideo', args:''});
+}, 1500);
 </script>
 </body></html>
 ''';
