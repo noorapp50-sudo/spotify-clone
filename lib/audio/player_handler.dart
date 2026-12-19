@@ -14,6 +14,7 @@ enum RepeatMode { off, all, one }
 class AppAudioHandler extends BaseAudioHandler with SeekHandler {
   AppAudioHandler({required this.api}) {
     embed.onEnded = _onCompleted;
+    embed.onFailed = _onUnavailable;
     embed.changes.listen((_) => _publish());
   }
 
@@ -45,6 +46,20 @@ class AppAudioHandler extends BaseAudioHandler with SeekHandler {
   List<Track> get queueTracks => List<Track>.unmodifiable(_queue);
   bool get resolving => _resolving;
   bool get hasLoadedTrack => _loadedId != null && _loadedId == currentTrack?.id;
+
+  int _autoSkips = 0;
+
+  /// The embed could not play this track here (region, rights, a dead video).
+  /// Try the next one once; after that tell the person plainly.
+  Future<void> _onUnavailable() async {
+    if (_autoSkips < 1 && _index + 1 < _queue.length) {
+      _autoSkips++;
+      await _load(_index + 1);
+      return;
+    }
+    errorNotifier.value = EmbedPlayer.unavailable;
+    await embed.pause();
+  }
 
   void _publish() {
     playbackState.add(PlaybackState(

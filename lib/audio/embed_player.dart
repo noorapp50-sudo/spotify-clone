@@ -68,21 +68,29 @@ class EmbedPlayer {
         baseUrl: WebUri('https://cassette.app/'),
       );
       print('[embed] loaded $videoId');
-      unawaited(_retryPlay());
+      unawaited(_watchStart());
     } catch (error) {
       print('[embed] load failed: $error');
-      failure.value = 'مش قادر أشغّل الأغنية دي دلوقتي.';
+      failure.value = unavailable;
     }
   }
 
-  /// The player sometimes starts late; nudge it without blocking the load.
-  Future<void> _retryPlay() async {
-    for (int i = 0; i < 8; i++) {
-      await Future<void>.delayed(const Duration(seconds: 2));
-      if (!_wantPlaying || playing.value) return;
-      await _js('cPlay()');
-    }
+  /// A track that cannot play on this network shows a blank player and no
+  /// sound. Give it eight seconds, then say so instead of leaving a dead box.
+  Future<void> _watchStart() async {
+    await Future<void>.delayed(const Duration(seconds: 8));
+    if (!_wantPlaying || playing.value || failure.value != null) return;
+    print('[embed] no sound after 8s for $_videoId');
+    failure.value = unavailable;
+    playing.value = false;
+    _bump();
+    _failed?.call();
   }
+
+  static const String unavailable = 'الأغنية مش متاحة على الشبكة دي';
+
+  void Function()? _failed;
+  set onFailed(void Function()? callback) => _failed = callback;
 
   Future<void> play() async {
     _wantPlaying = true;
@@ -168,7 +176,7 @@ class EmbedPlayer {
       return;
     }
     if (event == 'error') {
-      failure.value = 'مش قادر أشغّل الأغنية دي دلوقتي.';
+      failure.value = unavailable;
       playing.value = false;
       _bump();
     }
@@ -184,7 +192,7 @@ class EmbedPlayer {
 
   String _page(String videoId) {
     final String src = 'https://www.youtube.com/embed/$videoId'
-        '?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1'
+        '?autoplay=1&playsinline=1&rel=0&modestbranding=1&enablejsapi=1'
         '&origin=https%3A%2F%2Fcassette.app';
     return '''
 <!doctype html><html><head>
@@ -202,7 +210,7 @@ function cPause(){ post({event:'command', func:'pauseVideo', args:''}); }
 function cStop(){ post({event:'command', func:'stopVideo', args:''}); }
 function cSeek(s){ post({event:'command', func:'seekTo', args:[s, true]}); }
 send({e:'log', m:'script ready'});
-var tries = 0, unmuted = false, seen = {};
+var seen = {};
 window.addEventListener('message', function (e) {
   var d;
   try { d = JSON.parse(e.data); } catch (err) { return; }
@@ -213,22 +221,10 @@ window.addEventListener('message', function (e) {
     if (d.info.currentTime !== undefined) { send({e:'time', t: d.info.currentTime, d: d.info.duration || 0}); }
     if (d.info.playerState !== undefined) {
       send({e:'state', v: d.info.playerState});
-      if (d.info.playerState === 1 && !unmuted) {
-        unmuted = true;
-        post({event:'command', func:'unMute', args:''});
-        post({event:'command', func:'setVolume', args:[100]});
-        console.log('unmuted');
-      }
     }
   }
 });
-post({event:'listening', id: 1});
-var kick = setInterval(function () {
-  if (unmuted || tries++ > 20) { clearInterval(kick); return; }
-  console.log('play attempt ' + tries);
-  post({event:'listening', id: 1});
-  post({event:'command', func:'playVideo', args:''});
-}, 1500);
+setTimeout(function () { post({event:'listening', id: 1}); }, 1200);
 </script>
 </body></html>
 ''';

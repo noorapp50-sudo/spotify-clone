@@ -169,7 +169,7 @@ class _LiveMiniPlayer extends StatelessWidget {
           child: IdMiniPlayer(
             kCassette,
             title: track.title,
-            artist: track.artistName,
+            artist: player.error ?? track.artistName,
             cover: track.artworkMedium() ?? '',
             time:
                 '${Kit.duration(done.round())} / ${Kit.duration(total.round())}',
