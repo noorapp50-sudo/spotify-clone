@@ -1,0 +1,24 @@
+name: Design frames
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'packages/cassette_ui/**'
+      - '.github/workflows/design.yml'
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Render the pack's screens at 720x1600
+        working-directory: packages/cassette_ui
+        run: |
+          flutter pub get
+          flutter test --update-goldens test/cmp.dart
+      - uses: actions/upload-artifact@v4
+        with:
+          name: design-frames
+          path: packages/cassette_ui/test/shots/*.png
