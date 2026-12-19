@@ -13,7 +13,11 @@ class EmbedHost extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InAppWebView(
+    // EMBED_VISIBLE=true in the test build puts the player on screen so its own
+    // state can be seen in a screenshot. The shipping build leaves it behind
+    // the screens, covered.
+    const bool show = bool.fromEnvironment('EMBED_VISIBLE');
+    final Widget web = InAppWebView(
       initialSettings: InAppWebViewSettings(
         mediaPlaybackRequiresUserGesture: false,
         allowsInlineMediaPlayback: true,
@@ -37,6 +41,11 @@ class EmbedHost extends StatelessWidget {
         // ignore: avoid_print
         print('[embed] console: ${message.message}');
       },
+    );
+    if (!show) return web;
+    return Align(
+      alignment: Alignment.topLeft,
+      child: SizedBox(width: 260, height: 146, child: web),
     );
   }
 }
