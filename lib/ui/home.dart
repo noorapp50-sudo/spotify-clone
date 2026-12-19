@@ -116,9 +116,9 @@ class _CassetteHomeScreenState extends State<CassetteHomeScreen> {
                           child: const IdSearchField(kCassette),
                         ),
                         const SizedBox(height: 12),
-                        IdSectionHeader(id, Ar.tapePicks, number: '٠١'),
+                        IdSectionHeader(id, Ar.tapePicks, number: '٠١', trailing: Ar.seeAll),
                         ..._rows(id, _picks, _play),
-                        IdSectionHeader(id, 'حاجات تانية', number: '٠٢'),
+                        IdSectionHeader(id, 'حاجات تانية', number: '٠٢', trailing: '٦ من ٣٠'),
                         _features(id),
                       ],
                     ],
@@ -132,26 +132,24 @@ class _CassetteHomeScreenState extends State<CassetteHomeScreen> {
     );
   }
 
-  /// «شريط اليوم»: the card the design opens with.
+  /// «شريط اليوم»: the card the design opens with, block for block.
   Widget _hero(Identity id) {
     final Track? lead = _picks.isEmpty ? null : _picks.first;
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 2, 16, 10),
-      decoration: id.card(),
+      margin: const EdgeInsets.fromLTRB(16, 2, 16, 0),
+      decoration: id.card(fill: id.surfaceAlt),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Container(
             padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
             decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: id.line, width: 1)),
+              border:
+                  Border(bottom: BorderSide(color: id.line, width: id.borderWidth)),
             ),
             child: Row(
               children: <Widget>[
-                Text('شريط اليوم', style: id.body(10.5, weight: FontWeight.w700)),
-                const Spacer(),
                 Transform.rotate(
-                  angle: -4 * 3.14159265 / 180,
+                  angle: -0.04,
                   child: Container(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
@@ -159,97 +157,122 @@ class _CassetteHomeScreenState extends State<CassetteHomeScreen> {
                       color: id.accentAlt,
                       borderRadius: BorderRadius.circular(4),
                       boxShadow: <BoxShadow>[
-                        BoxShadow(
-                            color: id.accent.withOpacity(0.55),
-                            blurRadius: 2.5,
-                            offset: const Offset(0, 1)),
+                        BoxShadow(color: id.accent, offset: const Offset(2.5, 2.5)),
                       ],
                     ),
-                    child: Text('الجانب أ · ٤٥ دقيقة',
-                        style: id.label(10,
-                            color: const Color(0xFF0B0B0D),
-                            weight: FontWeight.w700)),
+                    child: Text(Ar.tapeOfDay,
+                        style: id.body(10,
+                            color: id.bg, weight: FontWeight.w700, height: 1.05)),
                   ),
                 ),
+                const Spacer(),
+                Text('الجانب أ · ٤٥ دقيقة',
+                    style: id.label(8.5, color: id.muted)),
               ],
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(8),
-            child: Stack(
+            padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
+            child: Row(
               children: <Widget>[
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: lead?.artworkLarge() != null
-                      ? Image.network(lead!.artworkLarge()!,
-                          height: 208,
-                          width: double.infinity,
+                  borderRadius: BorderRadius.circular(id.radiusSmall),
+                  child: lead?.artworkMedium() != null
+                      ? Image.network(lead!.artworkMedium()!,
+                          width: 80,
+                          height: 80,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) =>
-                              Container(height: 208, color: id.surfaceAlt))
-                      : Container(height: 208, color: id.surfaceAlt),
+                          errorBuilder: (_, __, ___) => Container(
+                              width: 80, height: 80, color: id.surface))
+                      : Container(width: 80, height: 80, color: id.surface),
                 ),
-                Positioned(
-                  left: 8,
-                  bottom: 8,
-                  child: Row(
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Text(lead?.title ?? 'شريط اليوم',
-                          style: id.body(11, weight: FontWeight.w700)),
-                      const SizedBox(width: 8),
-                      _waveform(id),
+                      Text(lead?.artistName ?? 'كاسيت',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: id.body(9.5,
+                              color: id.accentAlt, weight: FontWeight.w700)),
+                      const SizedBox(height: 2),
+                      Text(lead?.title ?? Ar.tapeOfDay,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: id.display(18, height: 1.34)),
                     ],
                   ),
                 ),
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _waveform(Identity id) {
-    const List<double> bars = <double>[4, 9, 14, 7, 11, 5, 13, 8, 12, 6, 10, 4];
-    return SizedBox(
-      height: 14,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: <Widget>[
-          for (final double h in bars)
-            Container(
-              width: 2.5,
-              height: h,
-              margin: const EdgeInsets.symmetric(horizontal: 0.7),
-              color: id.accentAlt,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 0, 10, 8),
+            child: Row(
+              children: <Widget>[
+                IdChip(id, Ar.fromChorus, icon: G.next),
+                const SizedBox(width: 5),
+                IdChip(id, '٢.٦ ${Ar.megabyte}', filled: true),
+                const SizedBox(width: 5),
+                IdChip(id, Ar.oneVersion, icon: G.spark),
+                const Spacer(),
+                SizedBox(width: 54, height: 16, child: CustomPaint(painter: _MiniBars(id))),
+              ],
             ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: SizedBox(
+                      height: 34, child: CustomPaint(painter: _TapeWindow(id))),
+                ),
+                const SizedBox(width: 10),
+                GestureDetector(
+                  onTap: lead == null ? null : () => _play(_picks, 0),
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: id.accent,
+                      shape: BoxShape.circle,
+                      boxShadow: <BoxShadow>[
+                        BoxShadow(
+                            color: id.accentAlt.withOpacity(0.30),
+                            offset: const Offset(0, 3),
+                            blurRadius: 10),
+                      ],
+                    ),
+                    child: Center(child: Glyph(G.play, size: 18, color: id.onAccent)),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 
-  /// The moving strip under the hero.
+  /// The moving strip under the card.
   Widget _ticker(Identity id) {
-    const String line =
-        'شريط اليوم · أم كلثوم · عبد الحليم · فريد الأطرش · محمد عبد الوهاب · وردة · نجاة · صباح';
+    final String line = _picks.isEmpty
+        ? 'شريط اليوم   ·   مختارات الشريط   ·   حاجات تانية   ·'
+        : '${_picks.map((Track t) => t.title).join('   ·   ')}   ·   ';
     return Container(
       height: 28,
-      alignment: Alignment.centerRight,
-      decoration: BoxDecoration(
-        color: id.accent,
-        border: Border.symmetric(
-            horizontal: BorderSide(color: id.accent.withOpacity(0.6))),
-      ),
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        children: <Widget>[
-          Center(
-              child: Text(line,
-                  style: id.body(11,
-                      color: const Color(0xFFFFFFFF),
-                      weight: FontWeight.w700))),
-        ],
+      margin: const EdgeInsets.only(top: 12),
+      color: id.accent,
+      child: ClipRect(
+        child: Center(
+          child: Text(line,
+              maxLines: 1,
+              style:
+                  id.body(11, color: id.onAccent, weight: FontWeight.w700, height: 1.0)),
+        ),
       ),
     );
   }
@@ -516,4 +539,82 @@ class _LivePlaylistScreenState extends State<LivePlaylistScreen> {
       ),
     );
   }
+}
+
+class _TapeWindow extends CustomPainter {
+  _TapeWindow(this.id);
+  final Identity id;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final RRect body = RRect.fromRectAndRadius(
+      Rect.fromLTWH(0, 0, size.width, size.height),
+      Radius.circular(id.radiusSmall),
+    );
+    canvas.drawRRect(body, Paint()..color = id.bg);
+    canvas.drawRRect(
+        body,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = id.borderWidth
+          ..color = id.line);
+
+    final double cy = size.height / 2;
+    const double r = 9;
+    final Paint reelFill = Paint()..color = id.surfaceAlt;
+    final Paint reelLine = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..color = id.accent;
+
+    final Offset left = Offset(size.width * 0.30, cy);
+    final Offset right = Offset(size.width * 0.70, cy);
+    for (final Offset c in <Offset>[left, right]) {
+      canvas.drawCircle(c, r, reelFill);
+      canvas.drawCircle(c, r, reelLine);
+      for (int i = 0; i < 3; i++) {
+        final double a = (i * 2 * 3.14159 / 3) - 1.0;
+        canvas.drawLine(
+            c,
+            c + Offset.fromDirection(a, r - 2),
+            Paint()
+              ..strokeWidth = 1.2
+              ..color = id.accentAlt);
+      }
+    }
+    canvas.drawLine(left + const Offset(9, 0), right - const Offset(9, 0),
+        Paint()
+          ..strokeWidth = 2.4
+          ..color = id.accent.withOpacity(0.55));
+  }
+
+  @override
+  bool shouldRepaint(covariant _TapeWindow old) => old.id != id;
+}
+
+class _MiniBars extends CustomPainter {
+  _MiniBars(this.id);
+  final Identity id;
+
+  static const List<double> _h = <double>[
+    0.3, 0.6, 0.45, 0.85, 1.0, 0.55, 0.35, 0.7, 0.5, 0.9, 0.4
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double step = size.width / _h.length;
+    for (int i = 0; i < _h.length; i++) {
+      final double h = _h[i] * size.height;
+      final double x = size.width - step * i - step;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(x, size.height - h, step * 0.5, h),
+            const Radius.circular(1)),
+        Paint()..color = i > 6 ? id.accentAlt : id.accent,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _MiniBars old) => old.id != id;
 }
