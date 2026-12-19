@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:cassette_ui/cassette_ui.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide RepeatMode;
 
 import '../app_scope.dart';
 import '../audio/player_controller.dart';
