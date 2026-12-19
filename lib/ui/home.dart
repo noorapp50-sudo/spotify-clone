@@ -107,7 +107,7 @@ class _CassetteHomeScreenState extends State<CassetteHomeScreen> {
                           used: '٤٨',
                           total: '٢٠٠',
                           percent: 0.24,
-                          caption: 'وفّرت ‏٧٧٪',
+                          caption: 'وفّرت \u2066٧٧٪\u2069',
                           action: 'تفاصيل',
                         ),
                         const SizedBox(height: 10),
