@@ -36,15 +36,10 @@ class _CassetteHomeScreenState extends State<CassetteHomeScreen> {
       _error = null;
     });
     try {
-      final List<Track> picks = await scope.api.charts(limit: 8);
-      final List<Track> arabic = await scope.api.searchTracks('عربي', limit: 8);
-      final List<Playlist> lists =
-          await scope.api.searchPlaylists('عربي', limit: 6);
+      final List<Track> picks = await scope.api.charts(limit: 3);
       if (!mounted) return;
       setState(() {
         _picks = picks;
-        _arabic = arabic;
-        _playlists = lists;
         _loading = false;
       });
     } catch (error) {
@@ -101,18 +96,6 @@ class _CassetteHomeScreenState extends State<CassetteHomeScreen> {
                       ] else ...<Widget>[
                         IdSectionHeader(id, Ar.tapePicks, number: '٠١'),
                         ..._rows(id, _picks, _play),
-                        IdSectionHeader(id, 'عربي',
-                            number: '٠٢',
-                            trailing: '${Kit.count(_arabic.length)} أغنية'),
-                        ..._rows(id, _arabic, (List<Track> l, int i) {
-                          AppScope.of(context)
-                              .player
-                              .playQueue(l, i, context: 'عربي');
-                        }),
-                        if (_playlists.isNotEmpty) ...<Widget>[
-                          IdSectionHeader(id, 'قوائم', number: '٠٣'),
-                          _playlistStrip(id, _playlists),
-                        ],
                       ],
                     ],
                   ),

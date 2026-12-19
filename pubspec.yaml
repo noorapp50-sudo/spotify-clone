@@ -27,3 +27,21 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # The identity's typefaces, declared here too: a family declared inside a path
+  # package is registered as packages/cassette_ui/<family>, so the names the
+  # screens ask for would otherwise fall back to the system font.
+  fonts:
+    - family: Lalezar
+      fonts:
+        - asset: packages/cassette_ui/assets/fonts/Lalezar-Regular.ttf
+    - family: PlexAr
+      fonts:
+        - asset: packages/cassette_ui/assets/fonts/IBMPlexSansArabic-Regular.ttf
+          weight: 400
+        - asset: packages/cassette_ui/assets/fonts/IBMPlexSansArabic-Medium.ttf
+          weight: 500
+        - asset: packages/cassette_ui/assets/fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700
+    - family: Mono
+      fonts:
+        - asset: packages/cassette_ui/assets/fonts/JetBrainsMono[wght].ttf

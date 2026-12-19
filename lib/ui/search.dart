@@ -93,13 +93,10 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
             children: <Widget>[
               Padding(
                 padding: EdgeInsets.fromLTRB(
-                    16, 12 + MediaQuery.of(context).padding.top, 16, 8),
-                child: Row(
-                  children: <Widget>[
-                    Text(Ar.search, style: id.display(22)),
-                    const Spacer(),
-                    Glyph(G.search, size: 16, color: id.muted),
-                  ],
+                    16, 8 + MediaQuery.of(context).padding.top, 16, 6),
+                child: Center(
+                  child: Text(Ar.search,
+                      style: id.display(17), textAlign: TextAlign.center),
                 ),
               ),
               _field(id),
@@ -114,8 +111,9 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
 
   Widget _field(Identity id) {
     return Container(
+      height: 40,
       margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: id.surface,
         borderRadius: BorderRadius.circular(id.radiusSmall),
@@ -123,7 +121,7 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
       ),
       child: Row(
         children: <Widget>[
-          Glyph(G.search, size: 14, color: id.muted),
+          Glyph(G.search, size: 15, color: id.accent),
           const SizedBox(width: 8),
           Expanded(
             child: TextField(
@@ -140,6 +138,8 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
               ),
             ),
           ),
+          const SizedBox(width: 8),
+          Glyph(G.mic, size: 15, color: id.muted),
           if (_query.isNotEmpty)
             GestureDetector(
               onTap: () {
