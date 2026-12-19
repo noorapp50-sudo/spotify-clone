@@ -366,8 +366,8 @@ class _LibraryBar extends StatelessWidget {
           16, 10 + MediaQuery.of(context).padding.top, 16, 8),
       child: Row(
         children: <Widget>[
-          const CassetteMark(width: 34),
-          const SizedBox(width: 10),
+          const CassetteMark(width: 46),
+          const SizedBox(width: 8),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[

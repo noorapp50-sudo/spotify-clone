@@ -4,6 +4,7 @@ import 'package:cassette_ui/cassette_ui.dart';
 import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
+import '../data/library_store.dart';
 import '../data/music_api.dart';
 import '../models.dart';
 import 'home.dart' show LivePlaylistScreen;
@@ -32,6 +33,25 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
     _debounce?.cancel();
     _controller.dispose();
     super.dispose();
+  }
+
+
+  /// The Arabic form to tag beside a Latin query: the first Arabic name that
+  /// came back. Null when the query is already Arabic, or nothing Arabic did.
+  String? get _arabicTag {
+    if (_query.isEmpty || Kit.hasArabic(_query)) return null;
+    final SearchResults? r = _results;
+    if (r == null) return null;
+    for (final Track t in r.tracks) {
+      for (final String candidate in <String>[t.artistName, t.title]) {
+        if (Kit.hasArabic(candidate)) {
+          return candidate.length <= 14
+              ? candidate
+              : '${candidate.substring(0, 14)}…';
+        }
+      }
+    }
+    return null;
   }
 
   void _onChanged(String value) {
@@ -134,6 +154,7 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
                   style:
                       id.body(13, weight: FontWeight.w700, color: id.text),
                   cursorColor: id.accent,
+                  keyboardAppearance: Brightness.dark,
                   decoration: InputDecoration(
                     isDense: true,
                     border: InputBorder.none,
@@ -142,6 +163,20 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
                   ),
                 ),
               ),
+              if (_arabicTag != null) ...<Widget>[
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: id.accentAlt,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(_arabicTag!,
+                      style: id.body(9,
+                          color: id.bg, weight: FontWeight.w700, height: 1.1)),
+                ),
+                const SizedBox(width: 6),
+              ],
               if (_query.isNotEmpty)
                 GestureDetector(
                   onTap: () {
@@ -286,6 +321,7 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
     }
 
     final int currentId = scope.player.current?.id ?? 0;
+    final Set<int> oneVersion = Kit.oneVersionIndexes(results.tracks);
     return ListView(
       padding: const EdgeInsets.only(bottom: 16),
       children: <Widget>[
@@ -307,6 +343,7 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
                 duration: Kit.duration(results.tracks[i].durationMs),
                 mb: Kit.megabytes(results.tracks[i].durationMs),
                 active: results.tracks[i].id == currentId,
+                oneVersion: oneVersion.contains(i),
                 cover: results.tracks[i].artworkMedium(),
               ),
             ),
@@ -328,6 +365,28 @@ class _LiveSearchScreenState extends State<LiveSearchScreen> {
                   : null,
             ),
         ],
+        // «قوائمك» is a fixed block on the design's search page: the lists
+        // that live on this device, whether or not the query returned any.
+        IdSectionHeader(id, 'قوائمك', number: '٠٤'),
+        if (scope.library.playlists.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: Text('لسه مفيش قوائم. اعمل واحدة من المكتبة.',
+                style: id.body(9, color: id.muted)),
+          )
+        else
+          for (final UserPlaylist p in scope.library.playlists)
+            ListTile(
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => LiveUserPlaylistScreen(playlistId: p.id))),
+              leading: p.artworkSmall() != null
+                  ? idCover(p.artworkSmall()!,
+                      width: 40, height: 40, radius: id.radiusSmall)
+                  : Icon(Icons.queue_music, color: id.accent),
+              title: Text(p.name, style: id.body(13, weight: FontWeight.w700)),
+              subtitle: Text('${Kit.count(p.tracks.length)} أغنية',
+                  style: id.body(10, color: id.muted)),
+            ),
         if (results.playlists.isNotEmpty) ...<Widget>[
           IdSectionHeader(id, 'قوائم', number: '٠٣'),
           for (final Playlist p in results.playlists)

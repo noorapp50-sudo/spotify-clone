@@ -321,6 +321,7 @@ class _CassetteHomeScreenState extends State<CassetteHomeScreen> {
       Identity id, List<Track> tracks, void Function(List<Track>, int) onTap) {
     final AppScope scope = AppScope.of(context);
     final int currentId = scope.player.current?.id ?? 0;
+    final Set<int> oneVersion = Kit.oneVersionIndexes(tracks);
     return <Widget>[
       for (int i = 0; i < tracks.length; i++)
         GestureDetector(
@@ -334,6 +335,7 @@ class _CassetteHomeScreenState extends State<CassetteHomeScreen> {
             duration: Kit.duration(tracks[i].durationMs),
             mb: Kit.megabytes(tracks[i].durationMs),
             active: tracks[i].id == currentId,
+            oneVersion: oneVersion.contains(i),
             cover: tracks[i].artworkMedium(),
           ),
         ),
@@ -403,16 +405,16 @@ class _BrandBar extends StatelessWidget {
           16, 10 + MediaQuery.of(context).padding.top, 16, 8),
       child: Row(
         children: <Widget>[
-          const CassetteMark(width: 34),
-          const SizedBox(width: 10),
+          const CassetteMark(width: 46),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text('كاسيت', style: id.display(20)),
+                Text('كاسيت', style: id.display(22, height: 1.0)),
                 Text(
                   name.trim().isEmpty ? Ar.tagline : 'أهلاً يا $name',
-                  style: id.body(9.5, color: id.muted, height: 1.2),
+                  style: id.body(8.5, color: id.muted, height: 1.1),
                 ),
               ],
             ),
@@ -422,10 +424,20 @@ class _BrandBar extends StatelessWidget {
             decoration: BoxDecoration(
               color: id.accentAlt.withOpacity(0.14),
               borderRadius: BorderRadius.circular(id.radiusSmall),
+              border: Border.all(color: id.line, width: 1),
             ),
-            child: Text(Ar.noAccount,
-                style: id.body(9,
-                    color: id.accentAlt, weight: FontWeight.w700, height: 1.1)),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Glyph(G.bolt, size: 9, color: id.accentAlt),
+                const SizedBox(width: 4),
+                Text(Ar.noAccount,
+                    style: id.body(9.5,
+                        color: id.accentAlt,
+                        weight: FontWeight.w700,
+                        height: 1.1)),
+              ],
+            ),
           ),
         ],
       ),

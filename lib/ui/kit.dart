@@ -1,12 +1,46 @@
 import 'package:cassette_ui/cassette_ui.dart';
 import 'package:flutter/material.dart';
 
+import '../models.dart';
+
 /// Small shared helpers for the «كاسيت» screens: numbers, covers and the
 /// shell pieces every screen repeats.
 ///
 /// Use Arabic-Indic digits for app-generated numbers in the Arabic face.
 class Kit {
   const Kit._();
+
+  /// The song's title without its version suffix, so "Never Gonna Give You Up"
+  /// and "Never Gonna Give You Up (2022 Remix)" count as the same song.
+  static String baseTitle(String title) {
+    return title
+        .replaceAll(RegExp(r'\([^)]*\)'), '')
+        .replaceAll(RegExp(r'\[[^\]]*\]'), '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim()
+        .toLowerCase();
+  }
+
+  /// Indexes of the songs that have more than one version in the list. The
+  /// first of each set is the one the design marks «نسخة واحدة»: duplicates
+  /// exist, and this is the version kept.
+  static Set<int> oneVersionIndexes(List<Track> tracks) {
+    final Map<String, List<int>> byBase = <String, List<int>>{};
+    for (int i = 0; i < tracks.length; i++) {
+      final String key = baseTitle(tracks[i].title);
+      if (key.isEmpty) continue;
+      byBase.putIfAbsent(key, () => <int>[]).add(i);
+    }
+    final Set<int> out = <int>{};
+    for (final List<int> idx in byBase.values) {
+      if (idx.length > 1) out.add(idx.first);
+    }
+    return out;
+  }
+
+  /// True when the text holds Arabic letters.
+  static bool hasArabic(String text) =>
+      RegExp(r'[\u0600-\u06FF]').hasMatch(text);
 
   /// "٣:٤٣", Arabic-Indic digits, for a duration in milliseconds.
   static String duration(int ms) {
